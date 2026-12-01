@@ -6,16 +6,24 @@
 #
 # On every push to main:
 #   1. release-please creates/updates a Release PR with bumped
-#      `cli/package.json`, `cli/CHANGELOG.md`, and
+#      `cli/Cargo.toml`, `cli/Cargo.lock`, `cli/CHANGELOG.md`, and
 #      `.release-please-manifest.json`.
 #   2. When the Release PR is merged, release-please creates a GitHub Release
 #      with a v*.*.* tag, which triggers `publish-npm.yml` (npm publish via
 #      Trusted Publisher OIDC).
 #
-# CRITICAL: this workflow MUST use a GitHub App token (not GITHUB_TOKEN).
-# Tags / releases created with GITHUB_TOKEN do NOT trigger downstream
-# workflows (GitHub Actions security feature — prevents recursive CI loops).
-# Without the app token, the `publish-npm.yml` chain breaks silently.
+# CRITICAL: release-please runs with the writer App token
+# (`openlatch-ci-writer`), never GITHUB_TOKEN. Tags / releases created with
+# GITHUB_TOKEN do NOT trigger downstream workflows (GitHub Actions security
+# feature — prevents recursive CI loops), so without the App token the
+# `publish-npm.yml` chain breaks silently.
+#
+# The writer's key can push and tag, so it lives only in the `ci-writer`
+# environment, whose deployment-branch policy admits `main` alone: no branch or
+# pull-request run can read it. The mint is downscoped to this repository and
+# to contents + pull-requests write. A missing key or client-ID variable fails
+# the job red naming it; a missing installation fails the mint red; there is no
+# fallback token.
 
 name: Version Bump
 
@@ -29,25 +37,55 @@ concurrency:
   cancel-in-progress: false  # Never cancel a release in progress
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   release-please:
     name: Release Please
+    # The writer App key can push and tag, so it lives only in `ci-writer`,
+    # whose deployment-branch policy admits main alone.
+    environment: ci-writer
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: actions/create-github-app-token@v3
+      - uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          egress-policy: audit
+
+      # Name what is missing before the mint, whose own error names only its
+      # input. Presence booleans only: the key's value never enters the step.
+      - name: Check the writer App credentials are present
+        env:
+          HAS_CLIENT_ID: ${{ vars.CI_WRITER_APP_CLIENT_ID != '' }}
+          HAS_PRIVATE_KEY: ${{ secrets.CI_WRITER_APP_PRIVATE_KEY != '' }}
+        run: |
+          missing=0
+          if [ "$HAS_CLIENT_ID" != "true" ]; then
+            echo "::error::Variable CI_WRITER_APP_CLIENT_ID is not visible to this repository (org variable)"
+            missing=1
+          fi
+          if [ "$HAS_PRIVATE_KEY" != "true" ]; then
+            echo "::error::Secret CI_WRITER_APP_PRIVATE_KEY is not set in the ci-writer environment"
+            missing=1
+          fi
+          exit "$missing"
+
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         id: app-token
         with:
-          client-id: ${{ secrets.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.CI_WRITER_APP_CLIENT_ID }}
+          private-key: ${{ secrets.CI_WRITER_APP_PRIVATE_KEY }}
+          owner: OpenLatch
+          repositories: saferskills
+          permission-contents: write
+          permission-pull-requests: write
 
-      - uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
         id: release
         with:
           token: ${{ steps.app-token.outputs.token }}

@@ -37,14 +37,14 @@ The 5 `cli-*` lanes gate on a `dorny/paths-filter` `cli` matcher (`cli/**` + `.g
 | File | Cadence | Purpose |
 |---|---|---|
 | `scorecard.yml` | Weekly + on push to `main` | OpenSSF Scorecard — publishes to `securityscorecards.dev` and SARIF |
-| `release-please.yml` | On push to `main` | **Dormant for now** (no `v1.0.0` release yet); flips on first tagged release |
+| `version-bump.yml` | On push to `main` | release-please: opens or updates the CLI's Release PR, and once it merges creates the `vX.Y.Z` release and tag that start `publish-npm.yml`. Runs in the `ci-writer` environment (deployment branches: `main` only) with the writer App token |
 | CodeQL (UI default-setup) | On PR + nightly | Static analysis for Python + TypeScript |
 
 ## CLI release + publish
 
 The `saferskills` install CLI (a Rust crate in `cli/`) is the **only** `release-please`-managed package, so its tag is the bare `vX.Y.Z` (no component prefix; `include-component-in-tag: false`).
 
-- **release-please**: `release-please-config.json` sets the `cli` package `release-type: "rust"` — it bumps `cli/Cargo.toml` + `cli/Cargo.lock` + `cli/CHANGELOG.md`. Merging the Release PR (via the `version-bump.yml` GitHub-App token) tags `vX.Y.Z`.
+- **release-please**: `release-please-config.json` sets the `cli` package `release-type: "rust"` — it bumps `cli/Cargo.toml` + `cli/Cargo.lock` + `cli/CHANGELOG.md`. The Release PR merges, and `version-bump.yml` then creates the `vX.Y.Z` release and tag with the writer App token (`openlatch-ci-writer`), minted from `CI_WRITER_APP_PRIVATE_KEY` in the `ci-writer` environment (deployment branches: `main` only) and downscoped to this repository with contents + pull-requests write. It is not `GITHUB_TOKEN` because a tag created with `GITHUB_TOKEN` starts no workflow, so `publish-npm.yml` would never run.
 - **`publish-npm.yml`**: builds the five native/cross targets with `crash-report,telemetry-network`, baking the public `POSTHOG_PROJECT_KEY` and pack-verification public key. Crash reporting and usage analytics retain separate consent controls. PostHog native symbols are uploaded on supported targets using `POSTHOG_CLI_API_KEY`, mapped from the existing staging-environment `POSTHOG_SERVER_KEY` secret. That write-enabled staging credential is CI-only and must not be staged on app machines. Keep size/TLS gates, signing, SBOMs, OIDC npm/crates publishing and post-publish verification. `workflow_dispatch` is build-only.
 - Repository-level `POSTHOG_PROJECT_KEY` routes CLI events to the dedicated EU project 272364. Private upload credentials never enter distributed binaries.
 
