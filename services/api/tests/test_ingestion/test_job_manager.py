@@ -95,3 +95,28 @@ async def test_gives_up_after_the_retry_window(no_sleep: list[float]) -> None:
 
     assert len(conn.queries) == attempts
     assert no_sleep == list(job_manager.STATUS_WRITE_RETRY_DELAYS_S)
+
+
+class _BusyConnector:
+    def __init__(self, busy: bool) -> None:
+        self.busy = busy
+        self.calls: list[tuple[str, dict[str, Any]]] = []
+
+    async def execute_query_one_async(self, query: str, **arguments: Any) -> dict[str, Any]:
+        self.calls.append((query, arguments))
+        return {"busy": self.busy}
+
+
+@pytest.mark.parametrize("busy", [True, False])
+async def test_lock_busy_checks_both_partial_lock_indexes(busy: bool) -> None:
+    conn = _BusyConnector(busy)
+    jm = job_manager.ResilientJobManager(connector=cast(Any, conn))
+
+    assert await jm.lock_busy_async("scan:https://github.com/acme/repo") is busy
+
+    [(query, args)] = conn.calls
+    assert args == {"lock": "scan:https://github.com/acme/repo"}
+    # Each branch pairs the status with the column its partial index covers, so
+    # Postgres can use the index instead of scanning the jobs table.
+    assert "status = 'todo' AND queueing_lock = %(lock)s" in query
+    assert "status = 'doing' AND lock = %(lock)s" in query
