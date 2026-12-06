@@ -42,7 +42,7 @@ limitations:
   - "Manifest capability declarations are advisory; the MCP protocol does not enforce them. The rule flags discrepancy as a transparency signal, not a hard guarantee."
   - "FP risk on MCP servers that subprocess only for legitimate internal lifecycle (worker management, not user-facing tool execution). Shadow window measures."
 priorArt:
-  - https://modelcontextprotocol.io/specification/server/tools
+  - https://modelcontextprotocol.io/specification/latest/server/tools
   - https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks
 ---
 
