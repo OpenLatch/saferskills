@@ -20,10 +20,16 @@ advisory lock 0x5AFE5C13 — never via an Alembic migration. We never import fro
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Unpack, cast
+
 from procrastinate import App, PsycopgConnector
 
 from app.core.config import coerce_ssl_to_sslmode, get_settings
 from app.ingestion.job_manager import ResilientJobManager
+
+if TYPE_CHECKING:
+    from procrastinate.app import WorkerOptions
+    from procrastinate.worker import Worker
 
 _settings = get_settings()
 
@@ -46,7 +52,22 @@ def _libpq_conninfo(database_url: str) -> str:
     return coerce_ssl_to_sslmode(stripped)
 
 
-procrastinate_app = App(
+class WorkerTrackingApp(App):
+    """App that remembers the Worker it last built.
+
+    The ghost-job reaper (`app/ingestion/ghost_jobs.py`) needs the live worker's
+    id and its in-memory running set. `run_worker_async` builds the Worker
+    internally, so this hook is the only way to reach it."""
+
+    current_worker: Worker | None = None
+
+    def _worker(self, **kwargs: Unpack[WorkerOptions]) -> Worker:
+        worker = super()._worker(**kwargs)
+        self.current_worker = worker
+        return worker
+
+
+procrastinate_app = WorkerTrackingApp(
     # `max_size` forwards to psycopg_pool.AsyncConnectionPool — set it explicitly
     # so the job-queue connector never inherits the library default and stays
     # inside the per-Machine connection budget.
@@ -87,6 +108,12 @@ procrastinate_app = App(
 # Retry the end-of-job status write on a dropped connection — a lost write left
 # a `doing` zombie under a live worker that heartbeat recovery never reclaims.
 procrastinate_app.job_manager = ResilientJobManager(connector=procrastinate_app.connector)
+
+
+def resilient_job_manager() -> ResilientJobManager:
+    """`procrastinate_app.job_manager`, typed as the subclass installed above."""
+    return cast("ResilientJobManager", procrastinate_app.job_manager)
+
 
 # Priority for the cron-scheduled periodic maintenance tasks (reconcile drainer,
 # stalled-retrier, alert evaluator, archive/popularity/author/retention sweeps).

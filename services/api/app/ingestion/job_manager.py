@@ -10,10 +10,11 @@ the source forever (prod mcp_registry, Oct 2026: zombie `doing` for 15h after a
 17:51 connection drop while the worker was otherwise healthy).
 
 Retrying only connection-level failures (`psycopg.OperationalError`, incl.
-`PoolTimeout`) over ~2 min closes the gap: an outage longer than that also fails
-the worker's 10 s heartbeat, which self-stops the worker, and the supervisor
-restarts it under a new id. The old id then goes stale, and the existing stalled
-recovery picks the job up. A replayed write whose first attempt had committed
+`PoolTimeout`) over ~2 min covers short blips. It does NOT cover every case: in
+Dec 2026 a status write was still lost while the worker's heartbeat kept going, so
+no restart moved the job to a stale owner and it stayed `doing` for 29h+. The
+backstop for that is the in-process ghost-job reaper (`app/ingestion/ghost_jobs.py`),
+which releases `doing` rows owned by this worker that it is no longer running. A replayed write whose first attempt had committed
 fails with Procrastinate's "not in doing status" `RaiseException`, which is not
 an OperationalError. It is raised, not retried.
 """
@@ -29,6 +30,22 @@ from procrastinate.exceptions import ConnectorException
 from procrastinate.manager import JobManager
 
 logger = structlog.get_logger(__name__)
+
+# One query on the two partial unique indexes Procrastinate maintains:
+# `queueing_lock` WHERE status='todo' and `lock` WHERE status='doing'.
+# `list_jobs_async(queueing_lock=...)` filters on `queueing_lock` with no status
+# predicate, so neither partial index applies and Postgres scans the whole jobs
+# table, once per call.
+_LOCK_BUSY = """
+    SELECT EXISTS (
+               SELECT 1 FROM procrastinate_jobs
+                WHERE status = 'todo' AND queueing_lock = %(lock)s
+           )
+        OR EXISTS (
+               SELECT 1 FROM procrastinate_jobs
+                WHERE status = 'doing' AND lock = %(lock)s
+           ) AS busy
+"""
 
 STATUS_WRITE_RETRY_DELAYS_S: tuple[float, ...] = (1.0, 2.0, 5.0, 15.0, 30.0, 60.0)
 
@@ -61,3 +78,12 @@ class ResilientJobManager(JobManager):
     async def retry_job_by_id_async(self, job_id: int, *args: Any, **kwargs: Any) -> None:
         parent = super().retry_job_by_id_async
         await self._with_retry("retry_job", job_id, lambda: parent(job_id, *args, **kwargs))
+
+    async def lock_busy_async(self, lock: str) -> bool:
+        """True when a `todo` job holds `lock` as its queueing lock, or a `doing`
+        job holds it as its execution lock.
+
+        Every caller defers jobs whose `lock` and `queueing_lock` are the same
+        string (`scan:<url>`, `ingest_cycle_<source>_lock`), so one name covers both."""
+        row = await self.connector.execute_query_one_async(query=_LOCK_BUSY, lock=lock)
+        return bool(row["busy"])
