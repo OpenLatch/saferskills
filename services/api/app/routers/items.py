@@ -34,7 +34,12 @@ from app.models.install_event import InstallEvent
 from app.models.item_source import ItemSource
 from app.models.scan import Finding, Scan
 from app.models.vendor import VendorResponse
-from app.queries import LISTED_ITEM, NEWEST_SCAN_FIRST, latest_scan_tier_distribution
+from app.queries import (
+    LISTED_ITEM,
+    NEWEST_SCAN_FIRST,
+    UPLOADED_ITEM,
+    latest_scan_tier_distribution,
+)
 from app.routers.scans import (
     _is_loopback,  # pyright: ignore[reportPrivateUsage]
     _peer_host,  # pyright: ignore[reportPrivateUsage]
@@ -274,7 +279,9 @@ async def list_items(
     if not show_low_quality:
         filters.append(CatalogItem.quality_tier.in_(["high", "medium"]))
 
-    if artifact_source:
+    if artifact_source == "upload":
+        filters.append(cast("ColumnElement[bool]", UPLOADED_ITEM))
+    elif artifact_source:
         filters.append(CatalogItem.source_kind == artifact_source)
     if kind:
         filters.append(CatalogItem.kind.in_(kind))

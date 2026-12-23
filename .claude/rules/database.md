@@ -62,7 +62,7 @@ Catalog reads need each item's latest scan. Computing that over all of `scans` p
 
 **Migrating a busy table.** 0027 runs in an autocommit block. The `ALTER` takes a 3s `lock_timeout` and retries, because an unbounded wait would queue every read behind it and a failure would put the API in degraded mode while `/health` stays 200. Indexes use `CREATE INDEX CONCURRENTLY`, each dropped first so an interrupted build's INVALID index can't survive a re-run.
 
-**Partial-index predicate trap.** The list indexes are partial on `archived = false AND visibility = 'public'`. SQLAlchemy's `CatalogItem.archived.is_(False)` renders `archived IS false`, which Postgres does **not** treat as implying that predicate, so the query falls back to a seq scan and sort. A query meant to use these indexes must spell the predicate as literal `archived = false`.
+**Partial-index predicate trap.** The list indexes are partial on `archived = false AND visibility = 'public'`. SQLAlchemy's `CatalogItem.archived.is_(False)` renders `archived IS false`, which Postgres does **not** treat as implying that predicate, so the query falls back to a seq scan and sort. A query meant to use these indexes must spell the predicate as literal `archived = false`. The upload filter's index (`idx_catalog_items_list_uploads`, 0029) also needs a literal `source_kind = 'upload'` (`app/queries.py::UPLOADED_ITEM`): as a bound parameter, a reused generic plan can't use it.
 
 ## Native enum types (migration `0009`)
 

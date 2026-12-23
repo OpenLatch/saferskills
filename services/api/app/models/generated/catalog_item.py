@@ -79,6 +79,14 @@ class CatalogItem(Base):
                 "archived = false AND visibility = 'public' AND latest_scanned_at IS NOT NULL"
             ),
         ),
+        sa.Index(
+            "idx_catalog_items_list_uploads",
+            sa.text("popularity_score DESC"),
+            "slug",
+            postgresql_where=sa.text(
+                "archived = false AND visibility = 'public' AND source_kind = 'upload'"
+            ),
+        ),
     )
 
     id: Mapped[UUID] = mapped_column(

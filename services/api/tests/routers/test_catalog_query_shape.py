@@ -115,6 +115,23 @@ async def test_list_items_uses_the_partial_index_predicate(
 
 
 @pytest.mark.asyncio
+async def test_upload_filter_uses_the_uploads_index_predicate(
+    db_client: AsyncClient, db_session: AsyncSession
+) -> None:
+    """A bound `source_kind` can lose the uploads index; see `queries.UPLOADED_ITEM`."""
+    await _seed(db_session)
+
+    async with capture_sql(db_session) as statements:
+        resp = await db_client.get("/api/v1/items", params={"artifact_source": "upload"})
+
+    assert resp.status_code == 200
+    reads = [s for s in statements if "WHERE" in s and "catalog_items" in s]
+    assert any("count(" in s for s in reads) and any("ORDER BY" in s for s in reads)
+    for statement in reads:
+        assert "source_kind = 'upload'" in statement
+
+
+@pytest.mark.asyncio
 async def test_list_items_projects_scan_fields_and_page_findings(
     db_client: AsyncClient, db_session: AsyncSession
 ) -> None:

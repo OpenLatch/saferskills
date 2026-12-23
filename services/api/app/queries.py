@@ -30,6 +30,11 @@ NEWEST_SCAN_FIRST = (desc(Scan.scanned_at), asc(Scan.aggregate_score), desc(Scan
 # fall back to a seq scan and sort.
 LISTED_ITEM = text("catalog_items.archived = false AND catalog_items.visibility = 'public'")
 
+# With LISTED_ITEM, the predicate of `idx_catalog_items_list_uploads` (migration 0029).
+# Literal text for the same reason: as a bound parameter, a plan Postgres reuses for any
+# value can't use that index and walks the whole catalog for a few uploads.
+UPLOADED_ITEM = text("catalog_items.source_kind = 'upload'")
+
 
 async def count_catalog_total(session: AsyncSession) -> int:
     """Non-archived, public catalog item count (unlisted shadows excluded)."""
