@@ -24,16 +24,31 @@ describe('SSR error reporting', () => {
     await captureServerException(error, 'api_proxy')
     await captureServerException(error, 'ssr')
     expect(capture).toHaveBeenCalledOnce()
-    expect(capture).toHaveBeenCalledWith(
-      error,
-      'saferskills-webapp-server',
-      expect.objectContaining({
+    expect(capture).toHaveBeenCalledWith(error, {
+      distinctId: 'saferskills-webapp-server',
+      properties: expect.objectContaining({
         service: 'webapp-server',
         capture_source: 'api_proxy',
         $exception_release: 'abc123',
-        $process_person_profile: false,
+      }),
+      options: { process_person_profile: false },
+    })
+    const { beforeSend } = createClient.mock.calls[0][1]
+    expect(
+      beforeSend({
+        event: '$exception',
+        properties: { service: 'webapp-server', private_input: 'secret' },
+        options: { process_person_profile: true, private_input: 'secret' },
       })
-    )
+    ).toEqual({
+      event: '$exception',
+      properties: {
+        service: 'webapp-server',
+        $geoip_disable: true,
+        $process_person_profile: false,
+      },
+      options: { process_person_profile: false },
+    })
     expect(createClient).toHaveBeenCalledWith(
       'phc_test',
       expect.objectContaining({

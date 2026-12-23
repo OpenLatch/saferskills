@@ -20,7 +20,7 @@ it('keeps the Node SDK relative bundle frame and chunk ID through exception capt
   const delivered: unknown[] = []
   const client = new PostHog('phc_test', {
     fetchRetryCount: 0,
-    before_send: (event) => {
+    beforeSend: (event) => {
       const properties = beforeSend(event.properties)
       return properties ? { ...event, properties } : null
     },
@@ -36,7 +36,10 @@ it('keeps the Node SDK relative bundle frame and chunk ID through exception capt
     },
   })
   try {
-    await client.captureExceptionImmediate(error, 'anonymous-server', { service: 'webapp-server' })
+    await client.captureExceptionImmediate(error, {
+      distinctId: 'anonymous-server',
+      properties: { service: 'webapp-server' },
+    })
     const frame = {
       filename: 'dist/server/chunks/_.._probe.mjs',
       platform: 'node:javascript',
