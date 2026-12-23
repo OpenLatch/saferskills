@@ -196,6 +196,17 @@ class Settings(BaseSettings):
             "default. Task DB work uses the SQLAlchemy pool, not this one."
         ),
     )
+    ingestion_queue_command_timeout_s: float = Field(
+        default=120.0,
+        ge=0,
+        description=(
+            "Seconds a job-queue (psycopg) query may wait for the database before "
+            "its connection is closed. Without it a dead connection freezes the "
+            "worker forever. Generous on purpose: these queries have no server-side "
+            "statement_timeout, and hitting this limit can restart the worker loop. "
+            "0 disables."
+        ),
+    )
 
     # ── HTTP ───────────────────────────────────────────────────────────────
     cors_allowed_origins: list[str] = Field(

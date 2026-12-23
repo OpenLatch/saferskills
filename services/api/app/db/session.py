@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import Settings, get_settings
+from app.core.dead_connections import BoundedAsyncpgConnection
 
 _settings = get_settings()
 
@@ -42,8 +43,9 @@ def engine_connect_args(settings: Settings) -> dict[str, object]:
     none of them must be aborted mid-operation.
 
     `command_timeout` (s) is the asyncpg client-side backstop for a wholly
-    unresponsive server; off by default (`db_command_timeout_s == 0`). Either
-    knob set to 0 is omitted entirely.
+    unresponsive server. On its own it is not enough: the rollback after it fires
+    would wait forever on a dead socket, so `BoundedAsyncpgConnection` closes the
+    connection. Either knob set to 0 is omitted entirely.
     """
     server_settings: dict[str, str] = {}
     if settings.db_statement_timeout_s > 0:
@@ -55,6 +57,7 @@ def engine_connect_args(settings: Settings) -> dict[str, object]:
         args["server_settings"] = server_settings
     if settings.db_command_timeout_s > 0:
         args["command_timeout"] = settings.db_command_timeout_s
+        args["connection_class"] = BoundedAsyncpgConnection
     return args
 
 

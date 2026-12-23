@@ -26,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 from starlette.requests import Request
 
 from app.core.config import Settings, get_settings
+from app.core.dead_connections import BoundedAsyncpgConnection
 from app.db.session import (
     _engine_kwargs,  # pyright: ignore[reportPrivateUsage]
     engine_connect_args,
@@ -86,11 +87,14 @@ def test_engine_connect_args_disabled_and_command_timeout() -> None:
     )
     assert engine_connect_args(s_off) == {}
 
-    # command_timeout > 0 is the only knob → just that key.
+    # command_timeout > 0 → that key + the class that bounds the cancel after it.
     s_cmd = get_settings().model_copy(
         update={"db_statement_timeout_s": 0, "db_command_timeout_s": 5.0}
     )
-    assert engine_connect_args(s_cmd) == {"command_timeout": 5.0}
+    assert engine_connect_args(s_cmd) == {
+        "command_timeout": 5.0,
+        "connection_class": BoundedAsyncpgConnection,
+    }
 
 
 @pytest.mark.asyncio

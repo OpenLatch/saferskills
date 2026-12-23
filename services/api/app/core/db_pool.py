@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncpg
 
 from app.core.config import coerce_ssl_to_sslmode, get_settings
+from app.core.dead_connections import BoundedAsyncpgConnection
 
 _pool: asyncpg.Pool | None = None
 
@@ -52,6 +53,7 @@ async def init_pool() -> asyncpg.Pool:
         min_size=1,
         max_size=settings.asyncpg_pool_max_size,  # budgeted
         command_timeout=10,
+        connection_class=BoundedAsyncpgConnection,
     )
     return _pool
 
