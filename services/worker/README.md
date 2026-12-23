@@ -30,6 +30,7 @@ Local dev + `docker compose up` are unchanged — there `INGESTION_WORKER_ENABLE
 | Boot reapers (`recover_stale_scans`, `recover_stale_ingestion_runs`) | Migrations (`run_startup`) — also run here; advisory-locked, race-safe |
 | | Unlisted-expiry **sweep loop** (advisory lock `0x5AFE5C12`) |
 | | The Procrastinate **connector** (opened so the API's defer paths work) |
+| Watchdogs: force-exit on a frozen event loop (15 min) or on no work done (3h) | **Worker liveness check** (advisory lock `0x5AFE5C15`): pages Slack after 4h without worker activity |
 
 Both processes run migrations on boot (idempotent under lock `0x5AFE5C11`); the worker exits non-zero if the DB is unmigrated and lets Fly's `[restart]` retry (it has no HTTP surface, so no degraded-mode serving).
 

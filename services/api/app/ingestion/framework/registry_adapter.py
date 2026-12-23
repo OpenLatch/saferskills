@@ -31,6 +31,7 @@ import structlog
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.worker_progress import mark_progress
 from app.ingestion.framework.base_adapter import BaseAdapter, NormalizedItem, RawItem
 from app.ingestion.framework.content_hash import compute_artifact_hash
 from app.ingestion.framework.http_client import HttpClientFactory
@@ -109,6 +110,7 @@ class RegistryAdapter(BaseAdapter):
             batch: list[_PreparedItem] = []
             async for raw in self.list_items(client):
                 counters["items_seen"] += 1
+                mark_progress()
                 # PHASE 1 — prepare (network + transform), NO DB connection held.
                 batch.append(await self._prepare_item(client, raw, counters))
                 if len(batch) >= _COMMIT_BATCH:
