@@ -155,9 +155,10 @@ def _stall_watchdog_loop(
     """Daemon-thread body: force-exit when the loop is alive but no work happens.
 
     `_watchdog_loop` can't see this case. In Dec 2026 staging kept queueing cron
-    jobs without starting any; it did no work for 10 days, production for 8. Exiting
-    is the only reliable way out: psycopg does not return from a query on a dead
-    connection even when cancelled, so an in-process worker restart hangs as well.
+    jobs without starting any; it did no work for 10 days, production for 8. The
+    known cause, a wait on a dead database connection, is now bounded
+    (`app/core/dead_connections.py`). This stays as the backstop for any other hang,
+    and it exits because an in-process restart can hang on the same thing.
     """
     check = max(1.0, min(60.0, timeout_s / 4))
     while not stop.wait(check):

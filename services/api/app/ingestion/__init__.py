@@ -20,11 +20,13 @@ advisory lock 0x5AFE5C13 — never via an Alembic migration. We never import fro
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Unpack, cast
+from typing import TYPE_CHECKING, Any, Unpack, cast
 
 from procrastinate import App, PsycopgConnector
+from psycopg_pool import AsyncConnectionPool
 
 from app.core.config import coerce_ssl_to_sslmode, get_settings
+from app.core.dead_connections import BoundedPsycopgConnection
 from app.ingestion.job_manager import ResilientJobManager
 
 if TYPE_CHECKING:
@@ -52,6 +54,16 @@ def _libpq_conninfo(database_url: str) -> str:
     return coerce_ssl_to_sslmode(stripped)
 
 
+class QueueConnection(BoundedPsycopgConnection):
+    command_timeout_s = _settings.ingestion_queue_command_timeout_s
+
+
+def _queue_pool(**kwargs: Any) -> AsyncConnectionPool[Any]:
+    # A pool factory, not a `connection_class` kwarg on the connector: Procrastinate
+    # also passes those kwargs to its sync pool, which can't use an async class.
+    return AsyncConnectionPool(connection_class=QueueConnection, **kwargs)
+
+
 class WorkerTrackingApp(App):
     """App that remembers the Worker it last built.
 
@@ -74,6 +86,7 @@ procrastinate_app = WorkerTrackingApp(
     connector=PsycopgConnector(
         conninfo=_libpq_conninfo(_settings.database_url),
         max_size=_settings.ingestion_queue_pool_max_size,
+        pool_factory=_queue_pool,
     ),
     import_paths=[
         "app.ingestion.tasks",
