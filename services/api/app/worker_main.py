@@ -126,8 +126,8 @@ def _describe_running_jobs(loop: asyncio.AbstractEventLoop) -> list[str]:
 def _report_stall(
     loop: asyncio.AbstractEventLoop, stalled_s: float, env: str, webhook_url: str | None
 ) -> None:
-    """Log and post what the worker was stuck on. Slack too, because Fly drops the
-    logs within days and they are the only evidence of the cause."""
+    """Log and post what the worker was stuck on: a hang leaves no log line, so this
+    is the only record of the cause."""
     try:
         jobs = _describe_running_jobs(loop)
     except Exception:
