@@ -402,26 +402,20 @@ async def test_defer_scan_job_skips_while_running(monkeypatch: pytest.MonkeyPatc
     A `doing` job must now suppress the enqueue."""
     from app.ingestion import tasks_scan
 
-    class _Job:
-        def __init__(self, status: str) -> None:
-            self.status = status
+    # The lock pre-check reports the repo's `scan:<url>` lock as busy (a job is
+    # `doing` with it as its execution lock).
+    checked: list[str] = []
 
-    # Faithfully model the DB: one job is `doing`. Honour the `status` kwarg the
-    # way Postgres would — so the OLD pre-check (`status="todo"`) sees nothing and
-    # wrongly enqueues, while the NEW unfiltered pre-check sees the `doing` job.
-    async def _list_doing(**kwargs: object) -> list[_Job]:
-        jobs = [_Job("doing")]
-        status = kwargs.get("status")
-        if status is not None:
-            jobs = [j for j in jobs if j.status == status]
-        return jobs
+    async def _busy(lock: str) -> bool:
+        checked.append(lock)
+        return True
 
     deferred: list[str] = []
 
     async def _defer(**kwargs: object) -> None:
         deferred.append(str(kwargs.get("github_url")))
 
-    monkeypatch.setattr(tasks_scan.procrastinate_app.job_manager, "list_jobs_async", _list_doing)
+    monkeypatch.setattr(tasks_scan.procrastinate_app.job_manager, "lock_busy_async", _busy)
 
     # If the pre-check wrongly proceeds, this configure(...).defer_async would run.
     def _configure(**_: object) -> object:
@@ -432,6 +426,7 @@ async def test_defer_scan_job_skips_while_running(monkeypatch: pytest.MonkeyPatc
     result = await tasks_scan.defer_scan_job("https://github.com/acme/running-repo")
     assert result is False
     assert deferred == []  # no enqueue while a job is running
+    assert checked == ["scan:https://github.com/acme/running-repo"]
 
 
 @pytest.mark.asyncio
@@ -439,15 +434,15 @@ async def test_defer_scan_job_enqueues_when_idle(monkeypatch: pytest.MonkeyPatch
     """The flip side: no active (todo/doing) job → the enqueue proceeds."""
     from app.ingestion import tasks_scan
 
-    async def _list_none(**kwargs: object) -> list[object]:
-        return []
+    async def _idle(lock: str) -> bool:
+        return False
 
     deferred: list[str] = []
 
     async def _defer(**kwargs: object) -> None:
         deferred.append(str(kwargs.get("github_url")))
 
-    monkeypatch.setattr(tasks_scan.procrastinate_app.job_manager, "list_jobs_async", _list_none)
+    monkeypatch.setattr(tasks_scan.procrastinate_app.job_manager, "lock_busy_async", _idle)
 
     def _configure(**_: object) -> object:
         return type("C", (), {"defer_async": staticmethod(_defer)})()

@@ -287,7 +287,16 @@ async def test_ingestion_cycle_bug_is_reported_once_across_retries(
         raise RuntimeError("bug")  # a fresh exception object per attempt, as in prod
 
     adapter.run_cycle = AsyncMock(side_effect=_boom)  # type: ignore[method-assign]
-    monkeypatch.setattr(tasks, "build_adapter", lambda _name: adapter)  # pyright: ignore[reportUnknownLambdaType, reportUnknownArgumentType]
+
+    def _build_adapter(name: str) -> SmitheryAdapter:
+        # Periodic cycles of other sources (mcp_registry, npm, ...) are deferred too
+        # when the test runs just after their cron tick. Fail them with a different
+        # type so they never count as the smithery RuntimeError below.
+        if name != "smithery":
+            raise LookupError(f"unexpected source {name}")
+        return adapter
+
+    monkeypatch.setattr(tasks, "build_adapter", _build_adapter)
     monkeypatch.setattr(tasks, "is_source_paused", AsyncMock(return_value=False))
     monkeypatch.setattr(tasks, "record_run_started", AsyncMock(return_value=None))
     monkeypatch.setattr(tasks, "record_run_finished", AsyncMock())

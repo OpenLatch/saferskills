@@ -29,6 +29,7 @@ from app.ingestion import (
     INGEST_CYCLE_PRIORITY,
     PERIODIC_MAINTENANCE_PRIORITY,
     procrastinate_app,
+    resilient_job_manager,
 )
 
 # Import side-effect: register EVERY adapter class in ADAPTER_REGISTRY (the
@@ -387,8 +388,7 @@ async def defer_source_cycle(source: str, *, trigger: str = "reconcile") -> bool
 
     lock = f"ingest_cycle_{source}_lock"
     try:
-        existing = await procrastinate_app.job_manager.list_jobs_async(queueing_lock=lock)
-        if any(j.status in ("todo", "doing") for j in existing):
+        if await resilient_job_manager().lock_busy_async(lock):
             return False
         try:
             # allow_unknown=False: only the cadenced api/scrape sources have a

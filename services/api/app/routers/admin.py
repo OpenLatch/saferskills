@@ -425,7 +425,7 @@ async def admin_force_cycle_source(
         raise HTTPException(404, f"unknown source {source!r}")
     from procrastinate.exceptions import AlreadyEnqueued, TaskNotFound
 
-    from app.ingestion import procrastinate_app
+    from app.ingestion import procrastinate_app, resilient_job_manager
 
     # Pre-check the per-source `queueing_lock` (the same lock-aware pattern as
     # `tasks_scan.defer_scan_job`): a cycle already `todo`/`doing` holds
@@ -436,12 +436,10 @@ async def admin_force_cycle_source(
     # error falls through to the defer, where AlreadyEnqueued is the race backstop.
     lock = f"ingest_cycle_{source}_lock"
     try:
-        existing: list[Any] = list(
-            await procrastinate_app.job_manager.list_jobs_async(queueing_lock=lock)
-        )
+        busy = await resilient_job_manager().lock_busy_async(lock)
     except Exception:
-        existing = []
-    if any(getattr(j, "status", None) in ("todo", "doing") for j in existing):
+        busy = False
+    if busy:
         raise HTTPException(409, f"a cycle is already queued or running for {source!r}")
 
     try:

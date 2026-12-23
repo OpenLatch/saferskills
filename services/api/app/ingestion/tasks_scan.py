@@ -46,7 +46,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.memory import rss_mb
-from app.ingestion import PERIODIC_MAINTENANCE_PRIORITY, procrastinate_app
+from app.ingestion import (
+    PERIODIC_MAINTENANCE_PRIORITY,
+    procrastinate_app,
+    resilient_job_manager,
+)
 from app.ingestion.framework.failure import classify_failure, is_transient_failure
 from app.models.repo_fetch_state import RepoFetchState
 from app.models.scan import Scan
@@ -538,8 +542,7 @@ async def defer_scan_job(github_url: str, reason: str = "reconcile") -> bool:
     try:
         from procrastinate.exceptions import AlreadyEnqueued
 
-        existing = await procrastinate_app.job_manager.list_jobs_async(queueing_lock=lock)
-        if any(j.status in ("todo", "doing") for j in existing):
+        if await resilient_job_manager().lock_busy_async(lock):
             return False
 
         try:
@@ -641,6 +644,10 @@ async def run_reconcile(
     name="auto_scan_reconcile",
     queue="periodic",
     queueing_lock="auto_scan_reconcile_lock",
+    # Execution lock: a tick that outlives the 10-min cadence must finish before the
+    # next starts. With only the queueing lock, ticks overlapped (three ran at once
+    # in prod, Dec 2026), each holding a worker slot.
+    lock="auto_scan_reconcile_lock",
     priority=PERIODIC_MAINTENANCE_PRIORITY,
 )
 async def auto_scan_reconcile(timestamp: int) -> dict[str, Any]:

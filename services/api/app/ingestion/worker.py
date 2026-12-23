@@ -8,6 +8,7 @@ are taken), mirroring run_startup() + run_sweep_loop(). Never an Alembic migrati
 from __future__ import annotations
 
 import asyncio
+import contextlib
 
 import structlog
 from sqlalchemy import text
@@ -119,6 +120,25 @@ async def ingestion_worker_supervisor() -> None:
     - **An exception** (a real crash) restarts the same way.
     """
     assert_worker_concurrency_budget()
+    from app.ingestion.ghost_jobs import run_ghost_job_reaper
+
+    # Releases `doing` jobs owned by this worker that no longer run in it (a lost
+    # end-of-job status write). Heartbeat recovery can't see those: the owner is alive.
+    ghost_reaper = asyncio.create_task(
+        run_ghost_job_reaper(
+            procrastinate_app.job_manager, lambda: procrastinate_app.current_worker
+        ),
+        name="ghost_job_reaper",
+    )
+    try:
+        await _supervise_worker()
+    finally:
+        ghost_reaper.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await ghost_reaper
+
+
+async def _supervise_worker() -> None:
     backoff_s = 5.0
     while True:
         try:
