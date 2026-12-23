@@ -39,14 +39,14 @@ jobs:
         id: filter
         with:
           filters: |
-            backend:    [ 'services/api/**', 'schemas/**', 'scripts/**', 'rubric/**' ]
-            frontend:   [ 'webapp/**', 'ui/**' ]
-            ui:         [ 'ui/**' ]
+            backend:    [ 'services/api/**', 'schemas/**', 'scripts/**', 'rubric/**', '.github/actions/setup-saferskills-build/**' ]
+            frontend:   [ 'webapp/**', 'ui/**', '.github/actions/setup-saferskills-build/**' ]
+            ui:         [ 'ui/**', '.github/actions/setup-saferskills-build/**' ]
             schemas:    [ 'schemas/**', 'scripts/generate-*.cjs', 'scripts/validate-schemas.cjs', 'scripts/_run-generators.cjs' ]
             ci:         [ '.github/**', 'ci/**', 'docker-compose*.yml' ]
             e2e:        [ 'tools/e2e/**' ]
             cli:        [ 'cli/**', '.github/actions/setup-rust/**' ]
-            docs:       [ 'webapp/src/content/docs/**', 'webapp/src/content.config.ts', 'webapp/src/components/docs/**', 'webapp/src/layouts/DocsLayout.astro', 'webapp/src/styles/page-docs.css', 'webapp/src/lib/docs/**', 'webapp/src/pages/docs/**', 'webapp/src/data/homepage-constants.ts', 'webapp/scripts/generate-llms-txt.cjs', 'webapp/scripts/build-pagefind.cjs', 'webapp/test/a11y/docs.spec.ts', 'scripts/validate-docs-frontmatter.cjs', 'scripts/check-internal-docs-links.cjs' ]
+            docs:       [ 'webapp/src/content/docs/**', 'webapp/src/content.config.ts', 'webapp/src/components/docs/**', 'webapp/src/layouts/DocsLayout.astro', 'webapp/src/styles/page-docs.css', 'webapp/src/lib/docs/**', 'webapp/src/pages/docs/**', 'webapp/src/data/homepage-constants.ts', 'webapp/scripts/generate-llms-txt.cjs', 'webapp/scripts/build-pagefind.cjs', 'webapp/test/a11y/docs.spec.ts', 'scripts/validate-docs-frontmatter.cjs', 'scripts/check-internal-docs-links.cjs', '.github/actions/setup-saferskills-build/**' ]
 
   validate:
     name: PR - Codegen drift gate
