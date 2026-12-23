@@ -31,11 +31,11 @@ jobs:
       cli: ${{ steps.filter.outputs.cli }}
       docs: ${{ steps.filter.outputs.docs }}
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: dorny/paths-filter@v4
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -54,9 +54,9 @@ jobs:
     if: needs.detect-changes.outputs.schemas == 'true' || needs.detect-changes.outputs.backend == 'true' || needs.detect-changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: pnpm run generate
       - name: Assert no drift
@@ -124,9 +124,9 @@ jobs:
     if: needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: pnpm biome check .
 
@@ -136,9 +136,9 @@ jobs:
     if: needs.detect-changes.outputs.backend == 'true' || needs.detect-changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: cd services/api && uv sync && uv run ruff check .
       - run: cd tools/e2e && uv sync && uv run ruff check . || true   # e2e tooling — not required to block
@@ -149,9 +149,9 @@ jobs:
     if: needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: cd webapp && pnpm tsc --noEmit
 
@@ -161,9 +161,9 @@ jobs:
     if: needs.detect-changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: cd services/api && uv sync && uv run pyright
 
@@ -173,9 +173,9 @@ jobs:
     if: needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: cd ui && pnpm test
       - run: cd webapp && pnpm test || true   # webapp has no tests yet
@@ -202,9 +202,9 @@ jobs:
     env:
       DATABASE_URL_TEST: postgresql+asyncpg://postgres:ci@localhost:5432/saferskills_ci
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: cd services/api && uv sync && uv run pytest tests/ -x
 
@@ -214,9 +214,9 @@ jobs:
     if: needs.detect-changes.outputs.ui == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - run: cd ui && pnpm ladle:build
 
@@ -238,11 +238,11 @@ jobs:
             context: .
             dockerfile: webapp/Dockerfile
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
-      - uses: docker/setup-buildx-action@v4
-      - uses: docker/build-push-action@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.dockerfile }}
@@ -253,7 +253,7 @@ jobs:
           load: true
       - name: Save image tarball
         run: docker save saferskills-${{ matrix.service }}:pr-${{ github.event.pull_request.number || github.sha }} -o /tmp/${{ matrix.service }}.tar
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: image-${{ matrix.service }}
           path: /tmp/${{ matrix.service }}.tar
@@ -265,10 +265,10 @@ jobs:
     if: needs.detect-changes.outputs.backend == 'true' || needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: image-*, merge-multiple: true, path: /tmp }
       - name: Load images
         run: |
@@ -325,14 +325,14 @@ jobs:
       matrix:
         service: [api, webapp]
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: image-${{ matrix.service }}
           path: /tmp
       - run: docker load -i /tmp/${{ matrix.service }}.tar
-      - uses: aquasecurity/trivy-action@v0.36.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: saferskills-${{ matrix.service }}:pr-${{ github.event.pull_request.number || github.sha }}
           format: sarif
@@ -340,7 +340,7 @@ jobs:
           severity: CRITICAL,HIGH
           exit-code: "0"  # see job-level comment above; flip to "1" once there's real product code
           ignore-unfixed: true
-      - uses: github/codeql-action/upload-sarif@v4
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         if: always()
         with:
           sarif_file: trivy-${{ matrix.service }}.sarif
@@ -352,9 +352,9 @@ jobs:
     if: needs.detect-changes.outputs.backend == 'true' || needs.detect-changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - name: bandit
         run: cd services/api && uv sync && uv run --with bandit -- bandit -r app -c pyproject.toml || true
@@ -386,9 +386,9 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://postgres:ci@localhost:5432/saferskills_ci
       INGESTION_WORKER_ENABLED: "false"
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       - name: Install API deps
         run: cd services/api && uv sync
@@ -407,10 +407,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { pattern: image-*, merge-multiple: true, path: /tmp }
       - name: Load API image
         run: docker load -i /tmp/api.tar
@@ -456,7 +456,7 @@ jobs:
       - name: Stop webapp
         if: always()
         run: kill "$(cat /tmp/webapp.pid)" || true
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: lighthouse-reports
@@ -468,9 +468,9 @@ jobs:
     if: needs.detect-changes.outputs.docs == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-saferskills-build
       # Fast frontmatter gate — no build/API needed. The build-dependent
       # docs gates (llms.txt, internal links, axe) now run in `lighthouse-a11y`,
@@ -485,9 +485,9 @@ jobs:
     if: needs.detect-changes.outputs.cli == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
         with: { components: rustfmt }
       - run: cargo fmt --manifest-path cli/Cargo.toml --all --check
@@ -498,9 +498,9 @@ jobs:
     if: needs.detect-changes.outputs.cli == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
         with: { components: clippy, cache-key-suffix: clippy }
       - run: cargo clippy --manifest-path cli/Cargo.toml --features crash-report,telemetry-network --all-targets -- -D warnings
@@ -511,12 +511,12 @@ jobs:
     if: needs.detect-changes.outputs.cli == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
         with: { components: llvm-tools-preview, cache-key-suffix: test }
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
         with: { tool: cargo-llvm-cov }
       - name: Test with coverage (>=70% lines)
         run: cargo llvm-cov --manifest-path cli/Cargo.toml --features crash-report,telemetry-network --all-targets --fail-under-lines 70 --summary-only
@@ -527,9 +527,9 @@ jobs:
     if: needs.detect-changes.outputs.cli == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
         with: { cache-key-suffix: release }
       - run: cargo build --release --manifest-path cli/Cargo.toml --features crash-report,telemetry-network
@@ -548,9 +548,9 @@ jobs:
     if: needs.detect-changes.outputs.cli == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup-rust
       - name: Assert no openssl-sys / native-tls in the dep tree
         run: |
