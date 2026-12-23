@@ -455,18 +455,17 @@ jobs:
 
   # ─────────────────────────────────────────────────────────────────────
   # Production deploys are ENABLED (the soft launch shipped saferskills.ai).
-  # Two independent gates guard each prod roll:
-  #   1. Repo variable `ENABLE_PRODUCTION_DEPLOYS` must equal the literal
-  #      string `"true"` (Settings → Secrets and variables → Actions →
-  #      Variables) — the `if:` kill-switch. It is currently SET to `true`;
-  #      flip it back to disable all prod rolls without touching this file.
-  #   2. The `production` GitHub Environment carries a required-reviewer
-  #      protection rule, so every prod roll PAUSES at a manual-approval gate
-  #      ("Review deployments") until a maintainer approves it — the variable
-  #      being `true` only lets the job START, not finish.
+  # The gate on each prod roll is the repo variable `ENABLE_PRODUCTION_DEPLOYS`,
+  # which must equal the literal string `"true"` (Settings → Secrets and
+  # variables → Actions → Variables) — the `if:` kill-switch. It is currently
+  # SET to `true`; flip it back to disable all prod rolls without touching this
+  # file. The `production` GitHub Environment restricts the branch but has no
+  # required reviewer (removed 2026-12-23, matching openlatch-platform): a merge
+  # that passes staging reaches production by itself, guarded by the canary,
+  # the soak and the auto-rollback.
   #
   # The prod Fly apps (`saferskills-api`/`-worker`/`-webapp`) are live (no
-  # longer suspended), so an approved roll lands directly.
+  # longer suspended), so a roll lands directly.
   #
   # Each production job honors the same service selection as staging. A web-only
   # rollout must not restart an API or ingestion worker with unchanged code.
