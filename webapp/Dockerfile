@@ -3,7 +3,7 @@
 # Replaces the W1 nginx static host per plan/01a-design-system-foundation.md §1.6 (D-FE-22).
 
 # ── builder ─────────────────────────────────────────────────────────────
-FROM node:24-alpine AS builder
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS builder
 WORKDIR /repo
 RUN corepack enable && corepack prepare pnpm@10 --activate
 
@@ -63,7 +63,7 @@ fi
 EOF
 
 # ── runtime — Node 24 alpine serving the standalone bundle ───────────────
-FROM node:24-alpine AS runtime
+FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0

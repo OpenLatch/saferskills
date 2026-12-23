@@ -49,16 +49,25 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: "docker"
-    directory: "/"
+    directories:
+      - "/services/api"
+      - "/webapp"
     schedule:
       interval: "weekly"
     labels: ["dependencies", "area/ci"]
+    # Node stays on the 24 line: the toolchain and CI run it too, so a major
+    # moves everywhere at once, by hand. Digests and patches still update.
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
     groups:
       docker-all:
         patterns: ["*"]
 
   - package-ecosystem: "github-actions"
-    directory: "/"
+    directories:
+      - "/"
+      - "/.github/actions/*"
     schedule:
       interval: "weekly"
     labels: ["dependencies", "area/ci"]
