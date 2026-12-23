@@ -63,3 +63,5 @@ public/               # logos, favicons, PWA manifest, OG image
 ---
 
 <sub>Part of **[SaferSkills](../README.md)** — every AI capability, independently scanned. · An [OpenLatch](https://openlatch.ai) project · [saferskills.ai](https://saferskills.ai)</sub>
+
+<!-- CI probe for #252: exercises the shared build action. Never merged. -->
