@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "number": 340,
+    "tool": "Trivy",
+    "rule": "github-pat",
+    "path": "/app/app/generated/rule_content.json",
+    "reason": "false positive",
+    "evidence": "The match is the redacted-token example of rule doc rubric/PLUGIN/SECRET-EXFIL-GH-TOKEN-01.md:33, compiled into this file. After the prefix it is one character repeated 36 times, so it can be no real credential."
+  },
+  {
+    "number": 349,
+    "tool": "CodeQL",
+    "rule": "py/path-injection",
+    "path": "services/api/app/agent_scan/bootstrap.py",
+    "reason": "false positive",
+    "evidence": "services/api/app/agent_scan/bootstrap.py:50 raises UnknownPlatform unless platform is in the closed PLATFORMS frozenset (line 22), before _load_template builds the path at line 32. render() is its only caller (line 51)."
+  },
+  {
+    "number": 643,
+    "tool": "CodeQL",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "path": "cli/src/core/agent_name.rs",
+    "reason": "false positive",
+    "evidence": "Not cryptographic: cli/src/core/agent_name.rs:103 passes 0 and 999 as a retry counter to roll(), which picks an adjective and a noun for a display codename. No key, password hash or token derives from it."
+  },
+  {
+    "number": 644,
+    "tool": "CodeQL",
+    "rule": "rust/hard-coded-cryptographic-value",
+    "path": "cli/src/core/agent_name.rs",
+    "reason": "false positive",
+    "evidence": "Not cryptographic: cli/src/core/agent_name.rs:103 passes 0 and 999 as a retry counter to roll(), which picks an adjective and a noun for a display codename. No key, password hash or token derives from it."
+  },
+  {
+    "number": 733,
+    "tool": "Trivy",
+    "rule": "github-pat",
+    "path": "/app/dist/server/chunks/scoring_BWEQ7Jug.mjs",
+    "reason": "false positive",
+    "evidence": "The match is the redacted-token example of rule doc rubric/PLUGIN/SECRET-EXFIL-GH-TOKEN-01.md:33, compiled into this file. After the prefix it is one character repeated 36 times, so it can be no real credential."
+  },
+  {
+    "number": 968,
+    "tool": "Trivy",
+    "rule": "github-pat",
+    "path": "/app/dist/client/_astro/FindingExplanation.aK_QFBJp.js",
+    "reason": "false positive",
+    "evidence": "The match is the redacted-token example of rule doc rubric/PLUGIN/SECRET-EXFIL-GH-TOKEN-01.md:33, compiled into this file. After the prefix it is one character repeated 36 times, so it can be no real credential."
+  }
+]
