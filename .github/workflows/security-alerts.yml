@@ -1,0 +1,75 @@
+name: Security alerts
+
+# Bridge for the weekly "SDLC - Dependency pass" routine. Its cloud session can
+# read Dependabot alerts but neither read code-scanning alerts nor dismiss one,
+# so this workflow does both with the workflow token:
+#   - posts the open code-scanning alerts as the `security-alerts-report` check
+#     run on `main`, which the routine reads;
+#   - makes GitHub match `.routines/security-dismissals.json`: dismisses what it
+#     lists, reopens what it no longer lists. Dismissals therefore land by pull
+#     request, with their evidence, and a revert undoes them.
+# The dispatcher passes a request id and finds its run by title, never by time.
+
+run-name: Security alerts${{ inputs.request && format(' · {0}', inputs.request) || '' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      request:
+        description: An id the dispatcher uses to find this run
+        type: string
+        default: ""
+  push:
+    branches: [main]
+    paths: [".routines/security-dismissals.json"]
+  pull_request:
+    paths:
+      - ".routines/security-dismissals.json"
+      - "scripts/security-alerts*.cjs"
+      - ".github/workflows/security-alerts.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: PR - Security dismissals file
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: node --test scripts/security-alerts.test.cjs
+      - run: node scripts/security-alerts.cjs validate
+
+  sync:
+    name: Sync dismissals and report open alerts
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # Queued, never cancelled: a dispatch must not drop a merge's dismissals.
+    concurrency: { group: security-alerts, cancel-in-progress: false }
+    permissions:
+      contents: read
+      security-events: write # list, dismiss and reopen code-scanning alerts
+      checks: write # the report the routine reads
+    steps:
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with: { egress-policy: audit }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Sync and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/security-alerts.cjs sync-and-report "$RUNNER_TEMP/report.json"
+      - name: Publish the report as a check run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          jq -n --arg sha "$GITHUB_SHA" --arg id "$GITHUB_RUN_ID" --rawfile text "$RUNNER_TEMP/report.json" \
+            '{name: "security-alerts-report", head_sha: $sha, external_id: $id, status: "completed",
+              conclusion: "neutral", output: {title: "Open code-scanning alerts",
+              summary: "\($text | fromjson | .open) open", text: $text}}' \
+            | gh api "repos/$GITHUB_REPOSITORY/check-runs" --input - --jq .html_url
