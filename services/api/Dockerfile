@@ -57,7 +57,9 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
       libpq5 ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --create-home --shell /bin/bash app
+    && useradd --create-home --shell /bin/bash app \
+    # Dependencies come from the uv-built .venv: the base image's pip is never used.
+    && python -m pip uninstall -y pip
 
 COPY --from=builder --chown=app:app /app/.venv ./.venv
 COPY --from=builder --chown=app:app /app/app ./app

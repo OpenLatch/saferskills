@@ -78,9 +78,14 @@ ENV GIT_SHA=$GIT_SHA
 # for `zod`): pnpm hoists into webapp/node_modules and node_modules/.pnpm,
 # and only the latter was carried over, leaving the bundle's runtime imports
 # unresolvable.
-RUN corepack enable && corepack prepare pnpm@10 --activate
 COPY --from=builder /repo/webapp/package.json ./package.json
 RUN npm install --omit=dev --omit=peer --no-audit --no-fund --prefer-offline
+
+# The server runs `node` alone: drop the package managers, and take Alpine's
+# fixed busybox, which the base image has not picked up yet.
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+      /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /root/.npm /root/.cache
 
 COPY --from=builder /repo/webapp/dist ./dist
 
