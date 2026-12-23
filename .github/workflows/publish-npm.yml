@@ -186,9 +186,9 @@ jobs:
         if: runner.os != 'Windows'
         run: |
           for file in dist/*; do
-            cosign sign-blob --yes "$file" \
-              --output-signature "${file}.sig" \
-              --output-certificate "${file}.pem"
+            # Cosign v3 (installed by cosign-installer v4) requires --bundle:
+            # one file holds the signature, certificate and transparency proof.
+            cosign sign-blob --yes "$file" --bundle "${file}.sigstore.json"
           done
 
       - name: Install syft
