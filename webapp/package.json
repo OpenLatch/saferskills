@@ -54,5 +54,9 @@
     "typescript": "^6.0.3",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0"
+  },
+  "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0"
   }
 }
