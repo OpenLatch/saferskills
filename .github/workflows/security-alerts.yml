@@ -37,9 +37,9 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - run: node --test scripts/security-alerts.test.cjs
       - run: node scripts/security-alerts.cjs validate
@@ -55,9 +55,9 @@ jobs:
       security-events: write # list, dismiss and reopen code-scanning alerts
       checks: write # the report the routine reads
     steps:
-      - uses: step-security/harden-runner@v2
+      - uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
         with: { egress-policy: audit }
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - name: Sync and report
         env:

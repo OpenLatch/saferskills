@@ -1,6 +1,6 @@
 # SaferSkills CODEOWNERS
 #
-# CODEOWNERS review is enforced via the branch protection ruleset, which is
-# effectively a no-op while the maintainer set is one person.
+# Owners are asked for a review, but the ruleset does not require it (changed
+# 2026-12-23): it blocked every Dependabot bump. The required check is the gate.
 
 * @ldelsalle
