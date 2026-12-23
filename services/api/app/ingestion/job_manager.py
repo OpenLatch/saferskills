@@ -22,12 +22,16 @@ an OperationalError. It is raised, not retried.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Iterable
 from typing import Any
 
 import psycopg
 import structlog
 from procrastinate.exceptions import ConnectorException
+from procrastinate.jobs import Job
 from procrastinate.manager import JobManager
+
+from app.core.worker_progress import mark_progress
 
 logger = structlog.get_logger(__name__)
 
@@ -55,6 +59,11 @@ def _is_connection_error(exc: ConnectorException) -> bool:
 
 
 class ResilientJobManager(JobManager):
+    async def fetch_job(self, queues: Iterable[str] | None, worker_id: int) -> Job | None:
+        job = await super().fetch_job(queues=queues, worker_id=worker_id)
+        mark_progress()  # an empty answer counts too: the worker is polling
+        return job
+
     async def _with_retry(self, op: str, job_id: int, call: Any) -> None:
         for delay in (*STATUS_WRITE_RETRY_DELAYS_S, None):
             try:

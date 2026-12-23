@@ -26,7 +26,9 @@ import signal
 import sys
 import threading
 import time
+from pathlib import Path
 
+import httpx
 import structlog
 
 # Side-effect import: registers every ORM model against Base.metadata (so a job
@@ -38,6 +40,7 @@ from app.core.observability import init_observability, shutdown_observability
 from app.core.shutdown import bounded, cancel_and_settle
 from app.core.startup import run_startup
 from app.core.startup_state import startup_state
+from app.core.worker_progress import mark_progress, seconds_since_progress
 
 logger = structlog.get_logger(__name__)
 
@@ -91,6 +94,81 @@ def _watchdog_loop(beat: list[float], stop: threading.Event, timeout_s: float) -
                 )
                 sys.stderr.flush()
             os._exit(42)
+
+
+# Upper bound on reporting a stall: the exit must happen even if Slack hangs.
+_STALL_REPORT_TIMEOUT_S = 20.0
+_APP_ROOT = str(Path(__file__).resolve().parent)
+
+
+def _describe_running_jobs(loop: asyncio.AbstractEventLoop) -> list[str]:
+    """One line per running job: its task name and the line it is waiting on.
+
+    Procrastinate names each job's asyncio task `process job <task>[<id>]`. Only
+    names and code locations are read, never job arguments."""
+    lines: list[str] = []
+    for task in asyncio.all_tasks(loop):
+        if not task.get_name().startswith("process job "):
+            continue
+        # Follow the await chain inwards; keep the innermost line of our own code.
+        where = "unknown"
+        coro = task.get_coro()
+        while coro is not None:
+            frame = getattr(coro, "cr_frame", None)
+            if frame is not None and frame.f_code.co_filename.startswith(_APP_ROOT):
+                name = Path(frame.f_code.co_filename).relative_to(_APP_ROOT)
+                where = f"app/{name}:{frame.f_lineno} {frame.f_code.co_name}"
+            coro = getattr(coro, "cr_await", None)
+        lines.append(f"{task.get_name().removeprefix('process job ')} at {where}")
+    return sorted(lines)
+
+
+def _report_stall(
+    loop: asyncio.AbstractEventLoop, stalled_s: float, env: str, webhook_url: str | None
+) -> None:
+    """Log and post what the worker was stuck on: a hang leaves no log line, so this
+    is the only record of the cause."""
+    try:
+        jobs = _describe_running_jobs(loop)
+    except Exception:
+        jobs = ["could not read the running jobs"]
+    logger.error("worker_main.stall_force_exit", stalled_seconds=round(stalled_s), jobs=jobs)
+    if webhook_url:
+        detail = "\n".join(f"• `{line}`" for line in jobs) or "• no job was running"
+        message = (
+            f"[{env}] :warning: *Ingestion worker was stuck* — no progress for "
+            f"{stalled_s / 3600:.1f}h, restarting it now. Running jobs:\n{detail}"
+        )
+        try:
+            httpx.post(webhook_url, json={"text": message}, timeout=10)
+        except Exception:
+            logger.warning("worker_main.stall_slack_post_failed")
+
+
+def _stall_watchdog_loop(
+    loop: asyncio.AbstractEventLoop,
+    stop: threading.Event,
+    timeout_s: float,
+    env: str,
+    webhook_url: str | None,
+) -> None:
+    """Daemon-thread body: force-exit when the loop is alive but no work happens.
+
+    `_watchdog_loop` can't see this case. In Dec 2026 staging kept queueing cron
+    jobs without starting any; it did no work for 10 days, production for 8. Exiting
+    is the only reliable way out: psycopg does not return from a query on a dead
+    connection even when cancelled, so an in-process worker restart hangs as well.
+    """
+    check = max(1.0, min(60.0, timeout_s / 4))
+    while not stop.wait(check):
+        stalled = seconds_since_progress()
+        if stalled > timeout_s:
+            report = threading.Thread(
+                target=_report_stall, args=(loop, stalled, env, webhook_url), daemon=True
+            )
+            report.start()
+            report.join(_STALL_REPORT_TIMEOUT_S)
+            os._exit(43)
 
 
 async def _heartbeat_loop(beat: list[float], interval: float, stop: asyncio.Event) -> None:
@@ -188,6 +266,22 @@ async def main() -> int:
             name="worker_heartbeat",
         )
 
+    # Stall watchdog: the loop is alive but the worker does nothing.
+    if settings.worker_stall_timeout_s > 0:
+        mark_progress()  # boot time doesn't count against it
+        threading.Thread(
+            target=_stall_watchdog_loop,
+            args=(
+                loop,
+                wd_stop,
+                settings.worker_stall_timeout_s,
+                settings.env,
+                settings.slack_alerts_webhook_url,
+            ),
+            name="worker-stall-watchdog",
+            daemon=True,
+        ).start()
+
     # Run until a signal — OR until the supervisor itself returns (it only does so
     # on a fatal error; the restart-on-self-stop loop keeps it alive otherwise).
     stop_task = asyncio.create_task(stop.wait(), name="worker_stop_signal")
@@ -200,7 +294,7 @@ async def main() -> int:
                 await stop_task
 
     logger.info("worker_main.shutting_down")
-    # Stand the watchdog down BEFORE teardown so it can never fire while the
+    # Stand both watchdogs down BEFORE teardown so they can never fire while the
     # (bounded) shutdown runs; cancel the heartbeat directly (not via the bounded
     # helpers, so the teardown sequence is unchanged).
     wd_stop.set()

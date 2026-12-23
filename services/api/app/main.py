@@ -101,6 +101,14 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
 
         health_task = asyncio.create_task(run_slack_invite_health_loop())
 
+    # Ingestion-worker liveness check. It has to run outside the worker: the
+    # worker's own alert job stops together with the worker.
+    liveness_task: asyncio.Task[None] | None = None
+    if startup_state.is_healthy and settings.slack_alerts_webhook_url:
+        from app.services.worker_liveness import run_worker_liveness_loop
+
+        liveness_task = asyncio.create_task(run_worker_liveness_loop())
+
     # Procrastinate connector + (optionally) the in-process worker.
     # After migrations + pool init — mirrors the sweep guard above. Schema applied
     # idempotently under a FRESH advisory lock 0x5AFE5C13.
@@ -174,6 +182,8 @@ async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
         await cancel_and_settle(sweep_task, timeout=5.0, label="expiry sweep")
         # 3b. Slack-invite health probe loop.
         await cancel_and_settle(health_task, timeout=5.0, label="slack invite health")
+        # 3c. Worker liveness check loop.
+        await cancel_and_settle(liveness_task, timeout=5.0, label="worker liveness")
         # 4. PostHog — flush buffered events before the loop closes (bounded; the
         #    sync client.shutdown() runs in a thread so it can't hang teardown).
         await bounded(asyncio.to_thread(shutdown_observability), timeout=5.0, label="posthog flush")

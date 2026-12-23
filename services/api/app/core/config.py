@@ -695,6 +695,26 @@ class Settings(BaseSettings):
             "never trips it — only a true hang does. `0` disables the watchdog."
         ),
     )
+    worker_stall_timeout_s: float = Field(
+        default=10_800.0,  # 3h
+        ge=0,
+        description=(
+            "Standalone-worker stall watchdog (app/worker_main.py). Force-exits the "
+            "process, so Fly reboots it, when the event loop is alive but the worker "
+            "has neither polled the job queue nor handled an ingestion item for this "
+            "many seconds (app/core/worker_progress.py). Healthy crawls have gone "
+            "quiet for just over 2h, so keep it above that. `0` disables it."
+        ),
+    )
+    worker_idle_alert_s: float = Field(
+        default=14_400.0,  # 4h
+        gt=0,
+        description=(
+            "The API pages Slack when Postgres shows no worker activity for this many "
+            "seconds (app/services/worker_liveness.py). Keep it above "
+            "WORKER_STALL_TIMEOUT_S, so a page means the self-restart did not help."
+        ),
+    )
     ingestion_stalled_seconds: int = Field(
         default=14_400,  # 4h
         ge=60,
