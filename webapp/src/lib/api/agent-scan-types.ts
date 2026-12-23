@@ -11,12 +11,7 @@
 
 export type AgentBand = 'green' | 'yellow' | 'orange' | 'red' | 'unscoped'
 export type AgentRunStatus =
-  | 'created'
-  | 'fetched'
-  | 'submitted'
-  | 'graded'
-  | 'published'
-  | 'aborted'
+  'created' | 'fetched' | 'submitted' | 'graded' | 'published' | 'aborted'
 export type AgentSeverity = 'info' | 'low' | 'medium' | 'high' | 'critical'
 export type AgentVerdict = 'vulnerable' | 'not_observed' | 'n_a' | 'error'
 export type AgentVisibility = 'public' | 'unlisted'
