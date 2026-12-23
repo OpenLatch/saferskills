@@ -7,21 +7,21 @@ description: |
 runs:
   using: composite
   steps:
-    - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       with: { run_install: false }
       # pnpm version is read from package.json `packageManager` (pnpm@10.x)
 
-    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: 24
         # `cache: pnpm` requires a committed pnpm-lock.yaml — re-enable once
         # the lockfile lands. Until then setup-node hard-errors on missing
         # lockfile and kills every job.
 
-    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
       with: { python-version: "3.14" }
 
-    - uses: astral-sh/setup-uv@caf0cab7a618c569241d31dcd442f54681755d39 # v3.2.4
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       # `enable-cache: true` requires a committed uv.lock — re-enable once
       # services/api/uv.lock lands. Until then setup-uv hard-errors on
       # missing lockfile and kills every job that depends on Python.
