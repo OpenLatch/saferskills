@@ -14,9 +14,12 @@ function getClient(): PostHog | undefined {
       flushAt: 1,
       requestTimeout: 2000,
       fetchRetryCount: 0,
-      before_send: (event) => {
+      beforeSend: (event) => {
         const properties = sanitizeTelemetryProperties(event.properties)
-        return properties ? { ...event, properties } : null
+        // Event options travel outside `properties`, so they are fixed here, not sanitized.
+        return properties
+          ? { ...event, properties, options: { process_person_profile: false } }
+          : null
       },
     })
   }
@@ -35,14 +38,17 @@ export async function captureServerException(
       captured.add(error)
     }
     // Immediate delivery is bounded by requestTimeout; no pending queue at process exit.
-    await posthog.captureExceptionImmediate(error, 'saferskills-webapp-server', {
-      product: 'saferskills',
-      environment: process.env.ENV || 'development',
-      service: 'webapp-server',
-      release: process.env.GIT_SHA || 'development',
-      capture_source: source,
-      $exception_release: process.env.GIT_SHA || 'development',
-      $process_person_profile: false,
+    await posthog.captureExceptionImmediate(error, {
+      distinctId: 'saferskills-webapp-server',
+      properties: {
+        product: 'saferskills',
+        environment: process.env.ENV || 'development',
+        service: 'webapp-server',
+        release: process.env.GIT_SHA || 'development',
+        capture_source: source,
+        $exception_release: process.env.GIT_SHA || 'development',
+      },
+      options: { process_person_profile: false },
     })
   } catch {
     // Reporting must not replace the original error or break proxy responses.
