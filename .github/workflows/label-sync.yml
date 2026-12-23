@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  contents: read # labeler v7 reads the label file through the API
   issues: write
 
 jobs:
@@ -19,6 +20,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: crazy-max/ghaction-github-labeler@v7
         with:
-          yaml-file: .github/labels.yml
+          files: .github/labels.yml
           dry-run: false
           exclude: ""
