@@ -180,7 +180,7 @@ jobs:
 
       - name: Install Cosign
         if: runner.os != 'Windows'
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3.9.1
 
       - name: Sign artifacts (cosign keyless)
         if: runner.os != 'Windows'
@@ -321,7 +321,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
       - name: Authenticate to crates.io
         id: auth
-        uses: rust-lang/crates-io-auth-action@v1
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
       - name: Publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
