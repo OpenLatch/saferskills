@@ -4,10 +4,8 @@ export const prerender = true
 /*
  * /privacy — SaferSkills Privacy Policy. This page is the canonical policy text.
  *
- * TODO before public launch: fill the controller registration details below
- * (exact OpenLatch legal name, legal form, registered office, SIREN/RCS). The
- * cookieless claim is only TRUE while PostHog uses memory-only analytics and no
- * Session Replay.
+ * The cookieless claim is only TRUE while PostHog uses memory-only analytics and
+ * no Session Replay.
  */
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
@@ -20,11 +18,10 @@ import Footer from '@ui/components/atoms/Footer.astro'
 
 import '@/styles/page-legal.css'
 
-const meta = { effective: '29 May 2026', updated: '16 October 2026', version: '1.1' }
+const meta = { effective: '29 May 2026', updated: '25 December 2026', version: '1.2' }
 const privacyEmail = 'privacy@openlatch.ai'
-// Fill with the registered entity details once finalised.
 const controllerLine =
-  '[OpenLatch legal name] ([legal form]), registered in France under SIREN/RCS [SIREN], registered office [registered address].'
+  'OpenLatch, Inc., a Delaware corporation, whose registered office is located at 1209 Orange Street, Wilmington, DE 19801, USA.'
 
 const toc = [
   { id: 'at-a-glance', label: 'At a glance' },
@@ -49,7 +46,7 @@ const toc = [
 ---
 <Base
   title="Privacy Policy — SaferSkills"
-  description="How SaferSkills processes personal data: no accounts, no tracking cookies, cookieless analytics, hashed IPs for abuse prevention only, and public scan results. GDPR-aligned. SaferSkills is an OpenLatch project (France)."
+  description="How SaferSkills processes personal data: no accounts, no tracking cookies, cookieless analytics, hashed IPs for abuse prevention only, and public scan results. GDPR-aligned. SaferSkills is an OpenLatch project."
 >
   <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
 
@@ -195,7 +192,11 @@ const toc = [
           <p>{controllerLine} SaferSkills is an OpenLatch project.</p>
         </div>
         <p>
-          Because the controller is established in the European Union, <strong>no
+          OpenLatch, Inc.'s wholly owned subsidiary, OpenLatch SAS (France), employs our staff
+          and runs our operations.
+        </p>
+        <p>
+          Because our operations are established in the European Union, <strong>no
           Article 27 EU representative is required</strong>, and our lead supervisory
           authority is the French data protection authority, the <strong>CNIL</strong>
           (Commission Nationale de l'Informatique et des Libertés).
