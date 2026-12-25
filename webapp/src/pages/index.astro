@@ -26,15 +26,15 @@ import HeroActionCards from '@/components/homepage/HeroActionCards.astro'
 import HomepageLive from '@/components/homepage/HomepageLive.tsx'
 
 import { SUPPORTED_AGENTS } from '@/data/homepage-constants'
-import { getHomepageData } from '@/lib/homepage'
+import { getHomepageData, RECENT_CARDS } from '@/lib/homepage'
 import { formatCount, formatSeconds } from '@/lib/format'
 import { ruleCount as methodologyRuleCount } from '@/generated/methodology/rule-count'
 
 import '@/styles/page-home.css'
 
-// One resolved view-model — every metric is live-with-fallback (build-time
-// correct even with an empty catalog + JS disabled). The `HomepageLive` island
-// re-runs the same view-model on the client to keep it fresh between deploys.
+// One view-model, live data only. The build usually has no API, so figures and
+// feeds with no live value render hidden; the `HomepageLive` island re-runs the
+// same view-model on the client and reveals them once live data arrives.
 const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
 ---
 <Base
@@ -46,10 +46,10 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
       schema rating (D-07-05); it lives in visible HTML. */}
   <JsonLd schema={scannerAppJsonLd()} />
 
-  <NavBar client:idle ghCount={data.githubStars} activePath={Astro.url.pathname} />
+  <NavBar client:idle ghCount={data.githubStars ?? undefined} activePath={Astro.url.pathname} />
 
   {/* Live-refresh island — re-runs the homepage view-model client-side and
-      patches the SSR DOM (scalars + Popular chips + recently-scanned feed). */}
+      patches and reveals the SSR DOM (scalars, Popular chips, recent scans). */}
   <HomepageLive client:only="react" initial={data} />
 
   {/* ─────────────────────────────────────────────────────────
@@ -86,10 +86,11 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
       </div>
 
       <ul class="hero-stats" aria-label="Headline stats">
-        <li><b data-live-stat="catalog_total">{formatCount(data.catalogTotal)}</b> indexed</li>
-        <li><b data-live-stat="median">{data.medianScore}</b>/100 median</li>
+        <li data-live-when hidden={data.catalogTotal === null}><b data-live-stat="catalog_total">{formatCount(data.catalogTotal)}</b> indexed</li>
+        <li data-live-when hidden={data.medianScore === null}><b data-live-stat="median">{data.medianScore}</b>/100 median</li>
         <li><b data-live-stat="rule_count">{data.ruleCount}</b> detection rules</li>
-        <li><b data-live-stat="p95">{formatSeconds(data.p95LatencyMs)}</b> p95 · free · no account</li>
+        <li data-live-when hidden={data.p95LatencyMs === null}><b data-live-stat="p95">{formatSeconds(data.p95LatencyMs)}</b> p95</li>
+        <li>free · no account</li>
       </ul>
 
     </div>
@@ -121,8 +122,8 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
         </div>
         <div class="lede">
           One binary, all eight agents, every OS. Audit what you already have, inspect
-          any capability, and install or update skills, MCP servers &amp; hooks — safely,
-          in a single command.
+          any capability, and install or update skills, MCP servers &amp; hooks in a
+          single command, with the score re-checked first.
         </div>
       </div>
 
@@ -148,17 +149,20 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
 
   {/* ─────────────────────────────────────────────────────────
        BAND 5 — RIDGE-PIXEL DIVIDER (agent scan → feeds)
+       Bands 5 + 6 show only with a full set of live scans.
        ───────────────────────────────────────────────────────── */}
+  <div data-live-recent hidden={data.recent.length < RECENT_CARDS}>
   <RidgePixel label="— FEEDS · 05 —" />
 
   {/* ─────────────────────────────────────────────────────────
-       BAND 6 — FEEDS (Recently + Trending, 3×3 mosaic)
+       BAND 6 — FEEDS (recent scans, 3×3 mosaic)
        ───────────────────────────────────────────────────────── */}
   <section class="section feeds-band">
     <div class="container">
-      <FeedsMosaic recent={data.recent} trending={data.trending} />
+      <FeedsMosaic recent={data.recent} />
     </div>
   </section>
+  </div>
 
   {/* ─────────────────────────────────────────────────────────
        BAND 7 — RIDGE-STARS DIVIDER (feeds → docs/why)
@@ -197,7 +201,6 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
             tag="find"
             bodyHtml="<b>Unified catalog across 12+ registries.</b><span>GitHub, npm, PyPI, MCP Registry, mcp.so, Smithery, Glama, PulseMCP, ClawHub, skillsmp, skills.sh, ClaudeSkills, SkillHub. One search instead of twelve.</span>"
             metaLinesHtml={[
-              `<b data-live-stat="catalog_total">${formatCount(data.catalogTotal)}</b>indexed`,
               `updated hourly`,
             ]}
             arrow={{ label: 'open methodology', href: '/methodology' }}
@@ -262,7 +265,7 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
   <RidgeFlow label="— DETECTION · 07 —" />
 
   {/* ─────────────────────────────────────────────────────────
-       BAND 10 — DETECTION (57 attacks marquee)
+       BAND 10 — DETECTION (attacks marquee)
        ───────────────────────────────────────────────────────── */}
   <DetectionBand />
 

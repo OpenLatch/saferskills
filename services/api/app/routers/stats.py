@@ -6,9 +6,8 @@ whole payload sits in a single-flight, in-process cache (`TtlCache`, no Redis pe
 `.claude/rules/tech-stack.md`), refreshed about every 60s; `github_stars` carries its own ~1h cache inside
 `services.github_stars`.
 
-Every scalar is nullable / floored so the frontend's `pickCount` fallback can
-decide whether the live value is impressive enough to show or whether the
-launch placeholder should stand in (see `.claude/rules/frontend-patterns.md`).
+A scalar with no live value is null, and the frontend hides it (see
+`.claude/rules/frontend-patterns.md`).
 """
 
 from __future__ import annotations

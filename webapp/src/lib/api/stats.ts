@@ -3,7 +3,7 @@ import { env } from '@/env'
 /**
  * Homepage platform metrics. Hand-written to match the existing `lib/api/*.ts`
  * convention; the wire shape is the backend `PlatformStats` (snake_case keys).
- * Every scalar is nullable so the fallback pickers can decide live-vs-placeholder.
+ * A null scalar has no live value, so the page hides it.
  */
 export interface PlatformStats {
   catalog_total: number

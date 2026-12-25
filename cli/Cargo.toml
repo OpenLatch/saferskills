@@ -4,7 +4,7 @@ version = "0.2.1"     # release-please (rust) bumps this on each release
 edition = "2021"
 rust-version = "1.88"
 license = "Apache-2.0"
-description = "Every AI capability, independently scanned — install Skills & MCP servers with a verified SaferSkills trust score."
+description = "Every AI capability, independently scanned — install Skills & MCP servers with an independent SaferSkills trust score."
 repository = "https://github.com/OpenLatch/saferskills"
 homepage = "https://saferskills.ai"
 keywords = ["ai-agents", "mcp", "skill", "security", "scanner"]   # <=5 (crates.io cap); npm keywords are richer (SEO-C1)

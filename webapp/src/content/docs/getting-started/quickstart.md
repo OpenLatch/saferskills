@@ -1,9 +1,9 @@
 ---
 title: "Quickstart"
-description: "Install a verified AI capability end to end in about five minutes — and read its trust score before it ever touches your machine."
+description: "Install a scanned AI capability end to end in about five minutes — and read its trust score before it ever touches your machine."
 updated: 2026-06-16
 ---
-In about five minutes you can install a verified capability and read its independent trust score first. Use the `saferskills` CLI: run `info` to see a capability's score and findings, then `install` to write it to your detected agents. The install command re-checks the score at install time and gates on it — by default it confirms before installing anything below 90, so the safe path is the default path.
+In about five minutes you can install a scanned capability and read its independent trust score first. Use the `saferskills` CLI: run `info` to see a capability's score and findings, then `install` to write it to your detected agents. The install command re-checks the score at install time and gates on it — by default it confirms before installing anything below 90.
 
 ## What do you need first?
 
@@ -82,7 +82,7 @@ npx saferskills uninstall mcp-server-github   # reverse the install
 npx saferskills update --all                  # refresh + re-verify all
 ```
 
-If your registry and filesystem ever drift apart, `doctor` diagnoses it (and `doctor --fix` repairs what it safely can):
+If your registry and filesystem ever drift apart, `doctor` diagnoses it (and `doctor --fix` repairs the drift it can):
 
 ```bash
 npx saferskills doctor

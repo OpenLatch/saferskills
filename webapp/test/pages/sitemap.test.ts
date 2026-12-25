@@ -20,11 +20,8 @@ describe('static sitemap shard', () => {
     expect(xml).toContain('<loc>https://saferskills.ai/</loc>')
     expect(xml).toContain('<loc>https://saferskills.ai/capabilities</loc>')
     expect(xml).toContain('<loc>https://saferskills.ai/agents</loc>')
-    // The evergreen State-of report (plan 03) — a real prerendered page carrying
-    // original census data, so it belongs in the static shard.
-    expect(xml).toContain(
-      '<loc>https://saferskills.ai/research/state-of-ai-agent-skill-security</loc>'
-    )
+    // The State-of report is unpublished until its census numbers exist.
+    expect(xml).not.toContain('/research/state-of-ai-agent-skill-security')
   })
 
   it('includes every docs slug via idToSlug', async () => {

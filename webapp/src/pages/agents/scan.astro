@@ -8,7 +8,6 @@ export const prerender = true
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import CtaBand from '@ui/components/molecules/CtaBand.tsx'
 import Footer from '@ui/components/atoms/Footer.astro'
@@ -25,7 +24,7 @@ import '@/styles/page-scan-submit.css'
   title="Scan your agent — SaferSkills"
   description="Pick your platform, copy one prompt, and scan your whole running agent against an open adversarial pack — OWASP Agentic + MITRE ATLAS."
 >
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle activePath={Astro.url.pathname} />
 
   <header class="page-head">
     <div class="container">

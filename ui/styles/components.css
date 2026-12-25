@@ -554,6 +554,24 @@ html.dark .nav-drawer-cta {
     linear-gradient(#000, #000) left center / calc(100% - var(--gh-cap-w) + 1px) var(--gh-h)
     no-repeat;
 }
+/* No live star count: the empty chip is hidden and the label half closes the
+   hexagon on both sides. */
+.gh-star .gh-r:empty {
+  display: none;
+}
+.gh-star:has(.gh-r:empty) .gh-l {
+  padding-right: 20px;
+  -webkit-mask:
+    var(--mask-half-cap-left) left center / var(--gh-cap-w) var(--gh-h) no-repeat,
+    var(--mask-half-cap-right) right center / var(--gh-cap-w) var(--gh-h) no-repeat,
+    linear-gradient(#000, #000) center / calc(100% - 2 * var(--gh-cap-w) + 2px) var(--gh-h)
+    no-repeat;
+  mask:
+    var(--mask-half-cap-left) left center / var(--gh-cap-w) var(--gh-h) no-repeat,
+    var(--mask-half-cap-right) right center / var(--gh-cap-w) var(--gh-h) no-repeat,
+    linear-gradient(#000, #000) center / calc(100% - 2 * var(--gh-cap-w) + 2px) var(--gh-h)
+    no-repeat;
+}
 .gh-star:hover .gh-l {
   background: var(--ol-slate-700);
 }

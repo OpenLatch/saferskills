@@ -1,17 +1,15 @@
 import { useEffect } from 'react'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import { fetchPlatformStats } from '@/lib/api/stats'
 import { fetchOrNull } from '@/lib/fallback'
 
 /**
  * Site-wide live refresh for the NavBar GitHub-star count.
  *
- * The NavBar GhStar is server-rendered on every page with a placeholder count
- * (so the button is always visible, even with JS off). This island — mounted
- * once in `Base.astro` — fetches the real count on the client and patches every
- * `[data-live-stat="stars"]` node: the live repo count whenever GitHub answers,
- * falling back to the launch placeholder only when the proxy is unavailable.
- * Renders nothing.
+ * The NavBar GhStar is server-rendered on every page, so the button is always
+ * visible, even with JS off. This island is mounted once in `Base.astro`. It
+ * fetches the live repo count on the client and patches every
+ * `[data-live-stat="stars"]` node. With no live count the nodes stay as they
+ * are, and an empty count chip is hidden by CSS. Renders nothing.
  */
 
 const REFRESH_MS = 60_000
@@ -27,8 +25,8 @@ export default function NavStars() {
     let cancelled = false
     const refresh = async () => {
       const stats = await fetchOrNull(fetchPlatformStats)
-      if (cancelled) return
-      const text = formatStars(stats?.github_stars ?? FALLBACK_GITHUB_STARS)
+      if (cancelled || stats?.github_stars == null) return
+      const text = formatStars(stats.github_stars)
       for (const el of document.querySelectorAll<HTMLElement>('[data-live-stat="stars"]')) {
         if (el.textContent !== text) el.textContent = text
       }

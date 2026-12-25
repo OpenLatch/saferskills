@@ -1,7 +1,7 @@
 {
   "name": "saferskills",
   "version": "0.0.0",
-  "description": "Install AI-agent Skills & MCP servers with a verified, independent SaferSkills trust score — across Claude Code, Cursor, Windsurf, Copilot, Codex, Gemini, Cline & OpenClaw.",
+  "description": "Install AI-agent Skills & MCP servers with an independent SaferSkills trust score — across Claude Code, Cursor, Windsurf, Copilot, Codex, Gemini, Cline & OpenClaw.",
   "license": "Apache-2.0",
   "homepage": "https://saferskills.ai",
   "repository": {

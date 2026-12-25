@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import RidgeStars from '@ui/components/atoms/RidgeStars.tsx'
 import Footer from '@ui/components/atoms/Footer.astro'
 
@@ -51,22 +50,23 @@ const [response, facets, stats] = await Promise.all([
   fetchOrNullWithin(fetchPlatformStats, OPTIONAL_FETCH_TIMEOUT_MS),
 ])
 
-const totalIndexed = stats?.catalog_total ?? response.total_count
-const registriesCount = stats?.registries_count ?? Object.keys(facets?.registry ?? {}).length
+// 0 means no live value: the header then leaves the figure out.
+const totalIndexed = stats?.catalog_total || response.total_count
+const registriesCount = stats?.registries_count || Object.keys(facets?.registry ?? {}).length
 ---
 
 <Base
   title="Capabilities — SaferSkills"
   description="Every AI capability, independently scanned. Unified index across 12+ registries — filter by type, agent, band, and scan tier."
 >
-  <NavBar client:idle ghCount={stats?.github_stars ?? FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle ghCount={stats?.github_stars ?? undefined} activePath={Astro.url.pathname} />
 
   <header class="page-head page-head--compact">
     <div class="container">
       <div class="ph-eyebrow">CAPABILITIES · 02 · /CAPABILITIES</div>
-      <h1 class="ph-title">Browse <span class="mark">{totalIndexed.toLocaleString()}</span> skills, MCPs &amp; plugins.</h1>
+      <h1 class="ph-title">Browse {totalIndexed > 0 && <span class="mark">{totalIndexed.toLocaleString('en-US')}</span>} skills, MCPs &amp; plugins.</h1>
       <p class="ph-lede">
-        Unified index across {registriesCount}+ registries — every item independently scanned.
+        Unified index across {registriesCount > 0 ? `${registriesCount} registries` : 'public registries'} — every item independently scanned.
       </p>
     </div>
   </header>

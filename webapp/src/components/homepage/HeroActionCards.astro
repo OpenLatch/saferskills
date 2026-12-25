@@ -3,12 +3,11 @@ import AgentScanHeroCard from '@/components/homepage/AgentScanHeroCard.tsx'
 import HeroInputBar from '@/components/homepage/HeroInputBar.tsx'
 import HomeScanPanel from '@/components/home/HomeScanPanel.tsx'
 
-import type { PopularChip } from '@/data/launch-fallbacks'
-import type { HomepageData } from '@/lib/homepage'
+import { type HomepageData, POPULAR_CHIPS, type PopularChip } from '@/lib/homepage'
 import { formatCount, formatSeconds } from '@/lib/format'
 
 interface Props {
-  /** Resolved homepage view-model (live-with-fallback) — see lib/homepage.ts. */
+  /** Homepage view-model, live data only: see lib/homepage.ts. */
   data: HomepageData
 }
 
@@ -17,6 +16,10 @@ const { data } = Astro.props
 // Popular-chip score swatch class (CSS supports green/yellow/orange; red→orange).
 const scClass = (tier: PopularChip['tier']): string =>
   tier === 'green' ? 'green' : tier === 'yellow' ? 'yellow' : 'orange'
+
+// Every chip slot is rendered, hidden until it holds a live item, so the
+// HomepageLive island only patches existing nodes.
+const chips = Array.from({ length: POPULAR_CHIPS }, (_, i) => data.popular[i])
 ---
 {/* Hero 3-card grid: card 01 Find full-width on top,
     cards 02 (Scan a Running Agent — inline mint) + 03 (Audit a Capability)
@@ -41,13 +44,13 @@ const scClass = (tier: PopularChip['tier']): string =>
         submitAriaLabel="Submit search"
         shortcutKey="k"
       />
-      <div class="p1-tabs" data-live-popular>
+      <div class="p1-tabs" data-live-popular hidden={data.popular.length === 0}>
         <span class="lbl">Popular</span>
-        {data.popular.map((chip) => (
-          <a class="p1-chip" href={chip.href}>
+        {chips.map((chip) => (
+          <a class="p1-chip" href={chip?.href} hidden={!chip}>
             <span class="kbd">Tab</span>
-            <span class="nm">{chip.name}</span>
-            <span class={`sc ${scClass(chip.tier)}`}>{chip.score}</span>
+            <span class="nm">{chip?.name}</span>
+            <span class={`sc ${chip ? scClass(chip.tier) : ''}`}>{chip?.score}</span>
           </a>
         ))}
       </div>
@@ -55,7 +58,7 @@ const scClass = (tier: PopularChip['tier']): string =>
   </div>
   <div class="p1-foot">
     <a class="p1-cta" href="/capabilities">Browse capabilities <span class="p1-cta-arrow" aria-hidden="true">→</span></a>
-    <span class="meta"><b data-live-stat="catalog_total">{formatCount(data.catalogTotal)}</b> indexed · <b data-live-stat="registries">{data.registriesCount}</b> registries</span>
+    <span class="meta" data-live-when hidden={data.catalogTotal === null || data.registriesCount === null}><b data-live-stat="catalog_total">{formatCount(data.catalogTotal)}</b> indexed · <b data-live-stat="registries">{data.registriesCount}</b> registries</span>
   </div>
 </div>
 
@@ -82,6 +85,6 @@ const scClass = (tier: PopularChip['tier']): string =>
   </div>
   <div class="p1-foot">
     <a class="p1-cta" href="/scan">Scan a skill <span class="p1-cta-arrow" aria-hidden="true">→</span></a>
-    <span class="meta">avg <b data-live-stat="avg">{formatSeconds(data.avgLatencyMs)}</b> · free</span>
+    <span class="meta"><span data-live-when hidden={data.avgLatencyMs === null}>avg <b data-live-stat="avg">{formatSeconds(data.avgLatencyMs)}</b> · </span>free</span>
   </div>
 </div>

@@ -18,7 +18,7 @@ export const Find: Story = () => (
         </>
       }
       metaLines={[
-        <><b>12,847</b>indexed</>,
+        <><b>1,234</b>indexed</>,
         <>updated hourly</>,
       ]}
       arrow={{ label: 'open methodology', href: '/methodology' }}
@@ -32,7 +32,7 @@ export const FullList: Story = () => (
       index="01"
       tag="find"
       body={<><b>Unified catalog across 12+ registries.</b><span>One search instead of twelve.</span></>}
-      metaLines={[<><b>12,847</b>indexed</>]}
+      metaLines={[<><b>1,234</b>indexed</>]}
       arrow={{ label: 'open methodology', href: '/methodology' }}
     />
     <WhyRow

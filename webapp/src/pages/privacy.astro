@@ -11,7 +11,6 @@ export const prerender = true
  */
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageHead from '@ui/components/atoms/PageHead.tsx'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import RidgeStars from '@ui/components/atoms/RidgeStars.tsx'
@@ -51,7 +50,7 @@ const toc = [
   title="Privacy Policy — SaferSkills"
   description="How SaferSkills processes personal data: no accounts, no tracking cookies, cookieless analytics, hashed IPs for abuse prevention only, and public scan results. GDPR-aligned. SaferSkills is an OpenLatch project (France)."
 >
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle activePath={Astro.url.pathname} />
 
   <PageHead
     eyebrow="PRIVACY · 09 · /PRIVACY"

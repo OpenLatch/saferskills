@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import { runtimeLabel } from '@ui/components/atoms/RuntimeMonogram.tsx'
 import CtaBand from '@ui/components/molecules/CtaBand.tsx'
 import Footer from '@ui/components/atoms/Footer.astro'
@@ -75,7 +74,7 @@ const runtimeName = runtimeLabel(run.runtime)
       : `Behavioral agent scan of ${run.agent_name}: ${run.band} band${scoreLabel}, ${run.findings.length} findings. Independent, methodology-open, free.`
   }
 >
-  <NavBar client:idle ghCount={stats?.github_stars ?? FALLBACK_GITHUB_STARS} activePath="/agents" />
+  <NavBar client:idle ghCount={stats?.github_stars ?? undefined} activePath="/agents" />
 
   <header class="page-head sr-head">
     <div class="container">
@@ -114,7 +113,7 @@ const runtimeName = runtimeLabel(run.runtime)
   <CtaBand
     client:visible
     title="Point the scanner at your own agent."
-    lead="~40 seconds. Free. No account. Every scan produces a permanent, shareable Agent Report — and the badge to prove it."
+    lead="Free. No account. Every scan produces a permanent, shareable Agent Report — and the badge to prove it."
     primaryAction={{ label: 'Scan an agent', href: '/scan' }}
     secondaryAction={{ label: 'Browse the index', href: '/agents' }}
   />

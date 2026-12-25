@@ -4,11 +4,12 @@
  *
  * The page is an evergreen, manually-updated content page. The headline **X%**
  * and corpus figures are a *locked, manually-audited* census — NOT a live stat
- * (a drifting number would undermine the defensible HN headline). They ship as
- * placeholders the founder replaces from outbox/06 before launch.
+ * (a drifting number would undermine the defensible HN headline). They are still
+ * placeholders, so the page file is `_`-prefixed and Astro does not build it. To
+ * publish: fill the numbers, drop the prefix, and restore the sitemap route.
  *
  * This module exists so the page's copy is testable WITHOUT rendering Astro:
- * `state-of-ai-agent-skill-security.astro` imports these constants verbatim, and
+ * `_state-of-ai-agent-skill-security.astro` imports these constants verbatim, and
  * `research.test.ts` asserts on the same objects (answer-lead word count, the
  * Dataset descriptor, the no-OpenLatch brand-independence guard). Keeping the
  * copy here means the test can never drift from what the page renders.

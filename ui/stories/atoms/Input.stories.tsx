@@ -17,7 +17,7 @@ export const Focused: Story = () => (
   <div style={{ maxWidth: 480 }}>
     <Input
       prefix="⌘K"
-      placeholder="Search 12,847 indexed skills"
+      placeholder="Search 1,234 indexed skills"
       autoFocus
       aria-label="Catalog search"
     />
