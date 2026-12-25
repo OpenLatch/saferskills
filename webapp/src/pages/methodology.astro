@@ -3,7 +3,6 @@ export const prerender = true
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageHead from '@ui/components/atoms/PageHead.tsx'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import Eyebrow from '@ui/components/atoms/Eyebrow.tsx'
@@ -36,7 +35,7 @@ const initialTab = tabParam === 'agent' ? 'agent' : 'capability'
       applies when the IntersectionObserver below can undo it. */}
   <script is:inline>document.documentElement.classList.add('js-anim')</script>
 
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle activePath={Astro.url.pathname} />
 
   <PageHead
     eyebrow="METHODOLOGY · 05 · /METHODOLOGY"

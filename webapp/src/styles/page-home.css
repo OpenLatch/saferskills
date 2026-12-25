@@ -1597,6 +1597,7 @@ html.dark body.va .p1-progress .row b {
   margin: 12px 0 0;
   display: inline-flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 8px 28px;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -3836,7 +3837,7 @@ html:not(.dark) body.va .agentscan-band .as-cols::before {
 
 /* ============================================================
    DETECTION BAND — Variant B (Density Forward · 3 rows)
-   Replaces the old "12,847 skills, scored" catalog marquee.
+   Replaces the earlier catalog marquee.
    ============================================================ */
 /* ============================================================
    DETECTION BAND — dot-grid tokens (used by .detection-band)

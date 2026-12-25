@@ -3,7 +3,7 @@ title: "CLI Reference"
 description: "Every saferskills command — info, install, update, scan, agent — with its flags and exit codes."
 updated: 2026-06-16
 ---
-The `saferskills` CLI installs and scans AI capabilities from your terminal against a verified trust score. It is a thin, fail-open client of the public SaferSkills API: reads are unauthenticated and uncapped, and the safe path is the easy path. Run any command with `npx saferskills <command>`, no permanent install required. This page lists every command and points to flags and exit codes.
+The `saferskills` CLI installs and scans AI capabilities from your terminal and shows an independent trust score. It is a thin, fail-open client of the public SaferSkills API: reads are unauthenticated and uncapped, and an install below your minimum score asks you to confirm. Run any command with `npx saferskills <command>`, no permanent install required. This page lists every command and points to flags and exit codes.
 
 ## How do I run the CLI?
 

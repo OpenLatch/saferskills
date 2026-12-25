@@ -3,7 +3,7 @@ title: "SaferSkills Documentation"
 description: "Find, verify, and install AI capabilities; read the methodology behind every scan; run an Agent Scan — across every agent platform."
 updated: 2026-06-16
 ---
-SaferSkills independently scans every AI capability — skills, MCP servers, hooks, plugins, and rules — and publishes a public trust score with a full rule trace. These docs teach you to find and verify a capability, install it safely, publish your own and get it scanned, and read the deterministic methodology behind every score. Every verdict here is reproducible: no LLM sits in the scoring path.
+SaferSkills independently scans every AI capability — skills, MCP servers, hooks, plugins, and rules — and publishes a public trust score with a full rule trace. These docs teach you to find a capability, check its score before you install it, publish your own and get it scanned, and read the deterministic methodology behind every score. Every verdict here is reproducible: no LLM sits in the scoring path.
 
 ## Who are these docs for?
 

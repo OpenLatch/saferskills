@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageHead from '@ui/components/atoms/PageHead.tsx'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import CtaBand from '@ui/components/molecules/CtaBand.tsx'
@@ -56,7 +55,7 @@ const { uploadName, baseTitle } = reportIdentity(run)
 ---
 
 <Base title={`Private scan — ${baseTitle} — SaferSkills`} noindex={true}>
-  <NavBar client:idle ghCount={stats?.github_stars ?? FALLBACK_GITHUB_STARS} activePath="/scan" />
+  <NavBar client:idle ghCount={stats?.github_stars ?? undefined} activePath="/scan" />
 
   {isInProgress ? (
     <>

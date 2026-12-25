@@ -26,12 +26,12 @@ webapp/src/pages/
 ├── api/[...path].ts       → /api/*              (same-origin reverse proxy → backend; SSR)
 ├── slack.astro            → /slack              (302 → /api/v1/community/slack/redirect → live Slack invite; SSR)
 ├── methodology.astro      → /methodology
-├── research/state-of-ai-agent-skill-security.astro → /research/state-of-ai-agent-skill-security  (evergreen State-of report; prerendered; Dataset JSON-LD; SEO-O4)
+├── research/_state-of-ai-agent-skill-security.astro → unpublished until its census numbers exist (State-of report; Dataset JSON-LD; SEO-O4)
 ├── 500.astro              → (branded SSR error page; prerendered, fetches NOTHING, Base noindex; L-7)
 └── appeal.astro           → /appeal       (planned)
 ```
 
-The `/research/state-of-ai-agent-skill-security` page (SEO-O4) is the hand-authored, evergreen "State of AI Agent Skill Security" census — mirrors the `/about` template (PageHead/PageRidge/`.page-section` bands + CtaBand + Footer), carries an answer-first 40–80-word lead in visible HTML, and emits one `Dataset` JSON-LD (Apache-2.0 license, via `datasetJsonLd`). Its copy + locked headline live in `webapp/src/lib/research/state-of.ts` so `research.test.ts` can pin them without rendering Astro; the headline X% ships as a `__PLACEHOLDER__` the founder fills before launch (D-07-06). It is listed in the static sitemap shard (`STATIC_ROUTES`).
+The `/research/state-of-ai-agent-skill-security` page (SEO-O4) is the hand-authored, evergreen "State of AI Agent Skill Security" census — mirrors the `/about` template (PageHead/PageRidge/`.page-section` bands + CtaBand + Footer), carries an answer-first 40–80-word lead in visible HTML, and emits one `Dataset` JSON-LD (Apache-2.0 license, via `datasetJsonLd`). Its copy + locked headline live in `webapp/src/lib/research/state-of.ts` so `research.test.ts` can pin them without rendering Astro; the headline X% is still a `__PLACEHOLDER__` (D-07-06). **Unpublished until the numbers exist**: the page file is `_`-prefixed, so Astro does not build it, and it is absent from the static sitemap shard. To publish, fill the numbers, drop the prefix and add the route to `STATIC_ROUTES`.
 
 `500.astro` (L-7) is the branded error page Astro's Node adapter renders on any uncaught SSR error (the middleware re-throws after PostHog exception capture). **Critical invariant — it fetches NOTHING** (a 500 happens exactly when the backend may be down, so unlike `404.astro` it never calls `getHomepageData()`): hardcoded chrome + copy, `prerender = true`, `<Base noindex>`, and a "Check status" link to `status.saferskills.ai`. The 502 `upstream_unreachable` JSON on the `/api/*` proxy path is a separate surface (proxy-down vs page-render-error).
 
@@ -123,26 +123,23 @@ Long-running scan progress is streamed from the backend via Server-Sent Events o
 
 Use the hook from React islands hydrated with `client:load` (the progress board needs to be live immediately when the user lands on `/scans/<id>`). Reduced-motion is handled at the molecule level (e.g. `ScanProgressBar`'s `reducedMotion` prop), not the hook.
 
-## Live data on a prerendered page (fallback primitives)
+## Live data on a prerendered page
 
-**No metric is primarily hardcoded.** Every displayed data value originates from a live API call; an impressive launch placeholder survives ONLY as a fallback when the live source is too thin to look good. This keeps a page beautiful with an empty catalog and silently switches to real data as it fills.
+**No metric is hardcoded, and no placeholder figure is ever shown.** Every displayed data value originates from a live API call. When there is no live value, the page hides the element. Never put an invented number, item, score or install count in its place.
 
 The primitives live in `webapp/src/lib/fallback.ts`:
 
-- `pickList(live, placeholder, minItems = 3)` — use the live array only when it has ≥ `minItems` items.
-- `pickCount(live, placeholder, minCount = 10)` — use the live scalar only when it clears the floor. (`rule_count` passes `minCount = 1` — any rule count is meaningful.)
-- `fetchOrNull(fn)` — error-safe fetch → `null`, so the picker (not a scattered `.catch(() => [])`) decides live-vs-placeholder.
+- `fetchOrNull(fn)` — error-safe fetch → `null`, so the page decides to hide instead of scattering `.catch(() => [])`.
 - `fetchOrNullWithin(fn, ms)` — the same with a deadline, for optional widgets on an SSR page, so a slow one can't hold the whole response (`OPTIONAL_FETCH_TIMEOUT_MS`).
-
-Fallback values are quarantined in **one** clearly-labeled module (`webapp/src/data/launch-fallbacks.ts`), header-commented "Used ONLY as fallback — never a primary source." Genuine config/copy/cited-facts (install paths, curated marketing taxonomy, scoring weights, About-page cited stats) stays out of it.
+- `pickCount(live, fallback, minCount)` — for a figure the build already knows to be true. Its one use is `rule_count`, whose fallback is the count generated from `rubric/`.
 
 ### Build-seed-then-island-refresh
 
 The canonical shape for a **prerendered** page (`export const prerender = true`) that must stay fresh:
 
-1. A single view-model function (e.g. `lib/homepage.ts::getHomepageData`) fetches every source in parallel via `fetchOrNull`, runs the pickers, and returns one fully-resolved object.
-2. The `.astro` frontmatter calls it at **build time** and renders real-or-placeholder values into the static HTML — correct even with an empty catalog and JS disabled (Lighthouse ≥90 preserved).
-3. A small **island** (`client:idle`) seeded with the build-time view-model re-runs the same function on the client and **patches the existing SSR DOM in place** — it renders `null`, never rewrites structure. Scalar nodes carry `data-live-stat="<key>"`; list cells (feed cards) carry a stable `data-live-card`/container hook. Build with `textContent` + DOM nodes, **never `innerHTML` with API-derived strings** (anonymous-submitted GitHub URLs flow into `author`/`slug`).
+1. A single view-model function (e.g. `lib/homepage.ts::getHomepageData`) fetches every source in parallel via `fetchOrNull` and returns one object: `null` for a figure with no live value, an empty list for a feed with no live rows.
+2. The `.astro` frontmatter calls it at **build time**, where there is usually no API. Every figure and slot is rendered, with `hidden` on its `data-live-when` group (or `data-live-popular` / `data-live-recent` list) when it has no live value.
+3. A small **island** (`client:idle`) seeded with the build-time view-model re-runs the same function on the client and **patches the existing SSR DOM in place**, then removes `hidden` from each group whose values are all live — it renders `null`, never rewrites structure. Scalar nodes carry `data-live-stat="<key>"`; list cells (feed cards) carry a stable `data-live-card`/container hook. Build with `textContent` + DOM nodes, **never `innerHTML` with API-derived strings** (anonymous-submitted GitHub URLs flow into `author`/`slug`).
 
 Counts derived from a config array (e.g. `SUPPORTED_AGENTS.length`) are config-derived, not magic literals — fine. The rule is **no orphan metric literals**. A build-time count that needs no API (e.g. "N detection rules") reads from generated data: `import { ruleCount } from '@/generated/methodology/index.mdx'`.
 

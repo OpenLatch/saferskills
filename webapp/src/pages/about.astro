@@ -3,7 +3,6 @@ export const prerender = true
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageHead from '@ui/components/atoms/PageHead.tsx'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import RidgeStars from '@ui/components/atoms/RidgeStars.tsx'
@@ -16,7 +15,7 @@ import '@/styles/page-about.css'
   title="About — SaferSkills"
   description="SaferSkills is the public, independent security-scanning service for AI agents and the capabilities they run — skills, MCP servers, hooks, and plugins. We index them. We audit them. We scan the whole running agent. We publish the report. An OpenLatch project — open-source, methodology-driven."
 >
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle activePath={Astro.url.pathname} />
 
   <PageHead
     eyebrow="ABOUT · 07 · /ABOUT"
@@ -30,10 +29,10 @@ import '@/styles/page-about.css'
     <div class="container">
       <h2 class="prose-h2">Why we built this.</h2>
       <p>
-        AI agent skills, MCP servers, hooks, and plugins have exploded across eight
-        platforms in eighteen months. There is no shared audit, no shared methodology,
-        no shared trust signal. Every install is a leap of faith — and the data we have
-        suggests that faith is misplaced.
+        AI agent skills, MCP servers, hooks, and plugins now ship across eight agent
+        platforms, through registries that each set their own listing criteria. SaferSkills
+        gives them one shared audit, one open methodology, and one score you can check for
+        yourself, so you decide what to install on evidence.
       </p>
 
       <div class="about-stats">
@@ -76,7 +75,9 @@ import '@/styles/page-about.css'
       </p>
 
       <p>
-        Think VirusTotal, but for AI agents — audit the pieces, scan the whole agent.
+        A score is a risk estimate: it reports what the published rules found in one
+        version of an artifact. Audit the pieces, scan the whole agent, read the evidence,
+        and decide.
       </p>
     </div>
   </section>

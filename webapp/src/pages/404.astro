@@ -12,10 +12,8 @@ import { ruleCount as methodologyRuleCount } from '@/generated/methodology/rule-
 
 import '@/styles/page-404.css'
 
-// Same resolved view-model the homepage uses — live-with-fallback, so the FIND
-// + AUDIT cards render correct values even with an empty catalog or a missing
-// API. An error page needs no live-refresh island; build-time-with-fallback is
-// authoritative here.
+// Same view-model the homepage uses. An error page needs no live-refresh island,
+// so a figure the build has no live value for stays hidden.
 const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
 ---
 <Base
@@ -23,7 +21,7 @@ const data = await getHomepageData({ ruleCountFallback: methodologyRuleCount })
   description="We can't find that skill, MCP, or page. Search the catalog, scan a capability or your agent, or head back home."
   bodyClass="va"
 >
-  <NavBar client:idle ghCount={data.githubStars} activePath={Astro.url.pathname} />
+  <NavBar client:idle ghCount={data.githubStars ?? undefined} activePath={Astro.url.pathname} />
 
   <main class="nf-band">
     <div class="container">

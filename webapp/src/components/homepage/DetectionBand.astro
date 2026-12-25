@@ -15,7 +15,7 @@
 import { DETECTION_TILES, DETECTION_TALLY } from '@/data/homepage-constants'
 import DetectionTile from './DetectionTile.tsx'
 
-// Split the 57 tiles into 3 chunks, 19 each. Mockup arrangement is
+// Split the tiles into 3 chunks, 19 each. Mockup arrangement is
 // roughly category-mixed; we keep array order from homepage-constants.
 const ROW_SIZE = 19
 const row1 = DETECTION_TILES.slice(0, ROW_SIZE)
@@ -33,7 +33,7 @@ const row3 = DETECTION_TILES.slice(ROW_SIZE * 2)
       <div class="right">
         <p class="lede">
           BiDi smuggling. <code>curl</code> piped to <code>bash</code>. AWS credential exfil. Hidden MCP tools.
-          Fifty-seven deterministic detectors run on every scan — open rubric, reproducible, every finding cites the line of code that tripped it.
+          Deterministic detectors run on every scan — open rubric, reproducible, every finding cites the line of code that tripped it.
         </p>
       </div>
     </div>
@@ -48,7 +48,7 @@ const row3 = DETECTION_TILES.slice(ROW_SIZE * 2)
       <span class="pip">Deterministic · Open Source</span>
     </div>
 
-    <div class="dt-tracks" aria-label="All 57 detection rules, three scrolling tracks">
+    <div class="dt-tracks" aria-label="Detection rules, three scrolling tracks">
       <div class="dt-row dt-row-1">
         <div class="dt-track">
           <div class="dt-set">

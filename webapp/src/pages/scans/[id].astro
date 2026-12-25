@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageHead from '@ui/components/atoms/PageHead.tsx'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import CtaBand from '@ui/components/molecules/CtaBand.tsx'
@@ -75,7 +74,7 @@ const rescanHref = run.github_url ? `/scan?prefill=${encodeURIComponent(run.gith
         : `SaferSkills audit of ${baseTitle}: ${run.capability_count} capabilities, repo ${run.repo_aggregate_score}/100. Independent, methodology-open, free.`
   }
 >
-  <NavBar client:idle ghCount={stats?.github_stars ?? FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle ghCount={stats?.github_stars ?? undefined} activePath={Astro.url.pathname} />
 
   {isInProgress ? (
     <>

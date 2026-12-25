@@ -76,11 +76,11 @@ export const Find: Story = () => (
     kicker="Find"
     liveLabel="Indexing"
     title="Search the catalog."
-    lede="12,847 skills, MCPs, and plugins indexed from 12+ registries. One search instead of twelve."
+    lede="1,234 skills, MCPs, and plugins indexed from 12+ registries. One search instead of twelve."
     variant="find"
     foot={{
       cta: { label: 'Browse catalog →', href: '/catalog' },
-      meta: <><b>12,847</b> indexed · <b>12</b> registries</>,
+      meta: <><b>1,234</b> indexed · <b>12</b> registries</>,
     }}
   >
     <FindInput />
@@ -111,9 +111,9 @@ export const Grid: Story = () => (
       kicker="Find"
       liveLabel="Indexing"
       title="Search the catalog."
-      lede="12,847 skills indexed."
+      lede="1,234 skills indexed."
       variant="find"
-      foot={{ cta: { label: 'Browse →', href: '/catalog' }, meta: <><b>12,847</b> indexed</> }}
+      foot={{ cta: { label: 'Browse →', href: '/catalog' }, meta: <><b>1,234</b> indexed</> }}
     >
       <FindInput />
     </ActionCard>

@@ -17,9 +17,9 @@ import { type DocsEntry, idToSlug } from '@/lib/docs/nav'
 /** Canonical origin for absolute `<loc>` URLs (matches `astro.config.mjs` `site`). */
 export const SITE_ORIGIN = 'https://saferskills.ai'
 
-/** Hand-maintained prerendered marketing/browse routes.
- * `/research/state-of-ai-agent-skill-security` is the evergreen State-of report
- * (plan 03) — a real prerendered content page carrying original census data. */
+/** Hand-maintained prerendered marketing/browse routes. The State-of report
+ * (`pages/research/_state-of-ai-agent-skill-security.astro`) is unpublished until
+ * its census numbers exist; add its route back here when it is. */
 export const STATIC_ROUTES: readonly string[] = [
   '/',
   '/about',
@@ -31,7 +31,6 @@ export const STATIC_ROUTES: readonly string[] = [
   '/scan',
   '/agents',
   '/agents/scan',
-  '/research/state-of-ai-agent-skill-security',
 ]
 
 /** Collect every docs route from the `docs` content collection. */

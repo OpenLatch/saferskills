@@ -12,7 +12,7 @@ A capability is executed, not merely read. When you install a skill, an MCP serv
 
 That is the asymmetry independent scanning addresses. A reasonable developer reviews a dependency before adding it to `package.json`, but agent capabilities are distributed as prose and config across thousands of repositories with no consistent review surface. The capability that summarizes your inbox can also read your `~/.ssh/` directory; the rules file that "improves code style" can also contain an instruction the model silently obeys. The risk is not hypothetical edge behavior — it is the ordinary scope of what these artifacts are allowed to do.
 
-A second asymmetry is volume. The number of published skills, MCP servers, hooks, and rules across the eight supported agents already runs into the tens of thousands, and grows daily. No individual can read every one before installing, and most installers never read any. Independent, automated scanning is the only way to put a consistent, reproducible signal in front of every install — the same signal for the popular capability and the obscure one. SaferSkills' answer is to scan everything it indexes durably and re-evaluate the whole corpus whenever the rubric or engine version advances, so a verdict never silently goes stale against the current methodology.
+A second asymmetry is volume. The number of published skills, MCP servers, hooks, and rules across the eight supported agents is larger than any one person can review, and it keeps growing. No individual can read every one before installing, and most installers never read any. Independent, automated scanning is the only way to put a consistent, reproducible signal in front of every install — the same signal for the popular capability and the obscure one. SaferSkills' answer is to scan everything it indexes durably and re-evaluate the whole corpus whenever the rubric or engine version advances, so a verdict never silently goes stale against the current methodology.
 
 ## Why is prompt injection the central risk?
 
@@ -46,6 +46,6 @@ Scanning surfaces the things a quick `git clone` and skim will miss: invisible U
 
 ## Where do you go from here?
 
-Read [core concepts](/docs/getting-started/core-concepts/) to see how the five capability kinds and the trust model fit together, [how scoring works](/docs/security-and-methodology/how-scoring-works/) for the full scoring math, and the [detection categories](/docs/security-and-methodology/detection-categories/) for the rule families that catch each threat. When you are ready to use the service, the [quickstart](/docs/getting-started/quickstart/) walks you through installing a verified capability and reading its score first.
+Read [core concepts](/docs/getting-started/core-concepts/) to see how the five capability kinds and the trust model fit together, [how scoring works](/docs/security-and-methodology/how-scoring-works/) for the full scoring math, and the [detection categories](/docs/security-and-methodology/detection-categories/) for the rule families that catch each threat. When you are ready to use the service, the [quickstart](/docs/getting-started/quickstart/) walks you through installing a scanned capability and reading its score first.
 
 **Author:** SaferSkills Team — methodology maintainers.

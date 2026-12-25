@@ -12,8 +12,7 @@ import '@/styles/page-500.css'
 // the Astro Node adapter precisely when an SSR render threw — often because the
 // backend is unreachable — so this page must depend on no live data. `noStats`
 // suppresses Base's site-wide NavStars island (the lone browser fetch on an
-// otherwise static page); the NavBar renders without a live star count (its
-// build-time fallback is fine). The 502 proxy JSON covers backend-down on the
+// otherwise static page); the NavBar renders without a star count. The 502 proxy JSON covers backend-down on the
 // /api/* path separately.
 ---
 <Base title="Something went wrong — SaferSkills" noindex={true} noStats={true}>

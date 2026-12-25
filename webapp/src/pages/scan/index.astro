@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import RidgeRuler from '@ui/components/atoms/RidgeRuler.tsx'
 import Footer from '@ui/components/atoms/Footer.astro'
 
@@ -42,7 +41,7 @@ const ruleCount = pickCount(stats?.rule_count, methodologyRuleCount, 1)
       initial state applies without a flash. No-JS visitors never get it. */}
   <script is:inline>document.documentElement.classList.add('js-anim')</script>
 
-  <NavBar client:idle ghCount={stats?.github_stars ?? FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle ghCount={stats?.github_stars ?? undefined} activePath={Astro.url.pathname} />
 
   <header class="page-head">
     <div class="container">

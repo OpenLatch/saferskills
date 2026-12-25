@@ -11,7 +11,7 @@ describe('ActionCard', () => {
         kicker="Find"
         liveLabel="Indexing"
         title="Search the catalog."
-        lede="12,847 indexed."
+        lede="1,234 indexed."
         variant="find"
       >
         <input aria-label="Catalog search" />
@@ -43,7 +43,7 @@ describe('ActionCard', () => {
         lede="lede."
         foot={{
           cta: { label: 'Browse catalog →', href: '/catalog' },
-          meta: <><b>12,847</b> indexed</>,
+          meta: <><b>1,234</b> indexed</>,
         }}
       >
         <input aria-label="X" />
@@ -51,7 +51,7 @@ describe('ActionCard', () => {
     )
     const link = screen.getByRole('link', { name: /Browse catalog/ })
     expect(link).toHaveAttribute('href', '/catalog')
-    expect(screen.getByText('12,847')).toBeInTheDocument()
+    expect(screen.getByText('1,234')).toBeInTheDocument()
     // The trailing arrow is split into its own aria-hidden span so it can be
     // animated (slide) independently of the label on hover.
     const arrow = link.querySelector('.p1-cta-arrow')

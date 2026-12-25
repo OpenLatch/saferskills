@@ -5,13 +5,18 @@ import GhStar from '../../../components/atoms/GhStar'
 
 describe('GhStar', () => {
   it('renders the count with k-suffix shortening for >=1000', () => {
-    render(<GhStar count={26908} />)
-    expect(screen.getByText('26.9k')).toBeInTheDocument()
+    render(<GhStar count={1234} />)
+    expect(screen.getByText('1.2k')).toBeInTheDocument()
   })
 
   it('renders raw count for <1000', () => {
     render(<GhStar count={847} />)
     expect(screen.getByText('847')).toBeInTheDocument()
+  })
+
+  it('renders an empty count chip with no count (CSS hides it)', () => {
+    const { container } = render(<GhStar />)
+    expect(container.querySelector('.gh-r')).toBeEmptyDOMElement()
   })
 
   it('links to the repo with rel=noopener', () => {
@@ -22,7 +27,7 @@ describe('GhStar', () => {
   })
 
   it('is accessible (vitest-axe)', async () => {
-    const { container } = render(<GhStar count={26908} />)
+    const { container } = render(<GhStar count={1234} />)
     const results = await axe(container)
     expect(results.violations).toHaveLength(0)
   })

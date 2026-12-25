@@ -12,7 +12,7 @@
 
 </div>
 
-**Every AI capability, independently scanned.** Install Skills and MCP servers to any AI agent with a verified SaferSkills trust score checked at install time.
+**Every AI capability, independently scanned.** Install Skills and MCP servers to any AI agent with an independent SaferSkills trust score checked at install time.
 
 ```bash
 npx saferskills info mcp-server-github        # see an item's score + findings
@@ -31,7 +31,7 @@ cargo install saferskills       # crates.io
 
 ## What it does
 
-SaferSkills scans Skills, MCP servers, hooks, and plugins for security, supply-chain, maintenance, transparency, and community signals — producing a public, methodology-backed trust score with a full rule trace. The CLI is a thin, fail-open client of the public API: reads are unauthenticated and uncapped, and the *safe path is the easy path*.
+SaferSkills scans Skills, MCP servers, hooks, and plugins for security, supply-chain, maintenance, transparency, and community signals — producing a public, methodology-backed trust score with a full rule trace. The CLI is a thin, fail-open client of the public API: reads are unauthenticated and uncapped. A score is a risk estimate: it reports what the published rules found, so read the findings before you decide.
 
 ## Commands
 

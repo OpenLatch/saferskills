@@ -23,7 +23,7 @@ The badge renders your capability's aggregate score out of 100. The score maps t
 
 ## Why embed the badge?
 
-The badge is the distribution flywheel for a verified capability. An installer who lands on your README sees an independent, methodology-backed score *before* they run anything — the safe path becomes the visible path. A strong, public score is a credible trust signal you did not have to assert yourself; SaferSkills computed it deterministically and anyone can re-derive it. And every badge view is a link back to the public report, so the methodology travels with your capability wherever its README is read.
+The badge puts your score where installers look first. An installer who lands on your README sees an independent, methodology-backed score *before* they run anything. A strong, public score is a credible trust signal you did not have to assert yourself; SaferSkills computed it deterministically and anyone can re-derive it. And every badge view is a link back to the public report, so the methodology travels with your capability wherever its README is read.
 
 ## How do I get a score to badge in the first place?
 
