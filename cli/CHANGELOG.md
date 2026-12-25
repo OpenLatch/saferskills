@@ -68,6 +68,16 @@
   expands per-capability axis bars + inline findings. The same rich report now
   renders for `capability <path>` and `capability <url>` too (D-05-27).
 
+## [0.2.2](https://github.com/OpenLatch/saferskills/compare/v0.2.1...v0.2.2) (2026-12-25)
+
+
+### Fixed
+
+* **deps:** close 101 security alerts ([#243](https://github.com/OpenLatch/saferskills/issues/243)) ([423d880](https://github.com/OpenLatch/saferskills/commit/423d880eec129ed35bfec9e68b74f1c841416340))
+* **deps:** refresh Rust and ui packages with published advisories ([#247](https://github.com/OpenLatch/saferskills/issues/247)) ([2ae355b](https://github.com/OpenLatch/saferskills/commit/2ae355b3557cced490feb8c123fab439275c42c3))
+* **security:** move the CLI's Ed25519 verifier to a patched curve25519-dalek ([#256](https://github.com/OpenLatch/saferskills/issues/256)) ([3fcc817](https://github.com/OpenLatch/saferskills/commit/3fcc81704b97b00d1d0a09e844688b9cb34e9fff))
+* **webapp:** show live figures only and describe scores as risk estimates ([#260](https://github.com/OpenLatch/saferskills/issues/260)) ([d0839a3](https://github.com/OpenLatch/saferskills/commit/d0839a3d59df493e3c6424d63ca7aedfa228329a))
+
 ## [0.2.1](https://github.com/OpenLatch/saferskills/compare/v0.2.0...v0.2.1) (2026-10-16)
 
 
