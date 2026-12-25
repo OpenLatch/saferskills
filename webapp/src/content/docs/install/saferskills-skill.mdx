@@ -19,7 +19,7 @@ The `saferskills` skill ships as part of the public launch. If `npx saferskills 
 
 Most of these docs teach *you* to use SaferSkills. This skill teaches your *agent* — it is the agent-readable counterpart to the human docs. It is one capability you install, distinct from two things it is easy to confuse it with:
 
-- It is **not** [installing a capability](/docs/install/install-a-skill/). That command (`install <name>`) puts a third-party skill or MCP server into your agent. This skill is the one that teaches the agent to *run that command safely* in the first place.
+- It is **not** [installing a capability](/docs/install/install-a-skill/). That command (`install <name>`) puts a third-party skill or MCP server into your agent. This skill is the one that teaches the agent to *check the score before running that command*.
 - It is **not** the [agent scan](/docs/agent-scan/what-agent-scan-is/). The agent scan is a behavioral assessment of a whole running agent. This skill is a lightweight set of instructions; when a behavioral scan is what you want, it hands off to the agent scan rather than repeating it.
 
 The skill body carries three things: a short, scope-honest explanation of what SaferSkills is and why it exists, an opinionated **scan-before-you-trust** workflow, and the exact `npx saferskills` commands to run.

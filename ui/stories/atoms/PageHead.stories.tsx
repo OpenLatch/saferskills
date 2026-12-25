@@ -4,7 +4,7 @@ import PageHead from '../../components/atoms/PageHead'
 export const Catalog: Story = () => (
   <PageHead
     eyebrow="CATALOG · 01 · /CATALOG"
-    title={<>The trusted catalog of <mark className="mark">12,847</mark> indexed skills.</>}
+    title={<>The trusted catalog of <mark className="mark">1,234</mark> indexed skills.</>}
     lede="Search, filter, and compare. Every entry has a transparent score and a quotable evidence trail."
   />
 )

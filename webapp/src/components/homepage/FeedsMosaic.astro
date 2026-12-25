@@ -1,109 +1,51 @@
 ---
 /**
- * 3×3 feeds mosaic orchestrator.
+ * 3×3 feeds mosaic orchestrator: six recent public scans around a title cell.
  *
- * Per the canonical hi-fi layout:
  *   Row 1 — Recent #1 · Recent #2 · Wire (teal)
- *   Row 2 — Title cell · Recent #3 · Trending #1
- *   Row 3 — Wire (orange) · Trending #2 · Trending #3
+ *   Row 2 — Title cell · Recent #3 · Recent #4
+ *   Row 3 — Wire (orange) · Recent #5 · Recent #6
  *
- * Falls back to 6 placeholder cards (3 recent + 3 trending) when the API
- * returns empty arrays. Cells are static; no React hydration.
+ * Live scans only. With fewer than six, `index.astro` keeps the whole band
+ * hidden and the slots render empty for the `HomepageLive` island to fill.
  */
 import RecentScanCard from '@ui/components/molecules/RecentScanCard.astro'
-import TrendScanCard from '@ui/components/molecules/TrendScanCard.astro'
 import TitleCell from './TitleCell.astro'
 import WireCell from './WireCell.astro'
+import { relativeAge } from '@/components/catalog/constants'
 import type { ScanReportSummary } from '@/lib/api/scans'
-import { pickList } from '@/lib/fallback'
-import { PLACEHOLDER_RECENT, PLACEHOLDER_TRENDING, TREND_STATS } from '@/data/launch-fallbacks'
+import { RECENT_CARDS } from '@/lib/homepage'
 
 interface Props {
-  recent?: ScanReportSummary[]
-  trending?: ScanReportSummary[]
+  recent: ScanReportSummary[]
 }
 
-const { recent = [], trending = [] } = Astro.props
+const { recent } = Astro.props
 
-// Live-with-fallback: real data only when it has ≥3 items to look good
-// (getHomepageData already applies this; the picker here keeps the component
-// correct if rendered with raw arrays).
-const r = pickList(recent, PLACEHOLDER_RECENT, 3).slice(0, 3)
-const t = pickList(trending, PLACEHOLDER_TRENDING, 3).slice(0, 3)
-
-const tierOrUnscoped = (tier: ScanReportSummary['tier']): 'green' | 'yellow' | 'orange' | 'red' =>
-  tier === 'unscoped' ? 'red' : tier
+const cards = Array.from({ length: RECENT_CARDS }, (_, i) => {
+  const s = recent[i]
+  return {
+    liveKey: `recent-${i}`,
+    slug: s?.slug ?? '',
+    name: s?.title ?? s?.slug ?? '',
+    author: s?.author ?? 'unknown',
+    score: s?.aggregate_score ?? 0,
+    tier: !s || s.tier === 'unscoped' ? ('red' as const) : s.tier,
+    scannedAtRelative: s ? relativeAge(s.scanned_at) : '',
+    findingCount: s?.findings_count,
+  }
+})
 ---
 <div class="mosaic">
-  {/* Row 1 */}
-  <RecentScanCard
-    liveKey="recent-0"
-    slug={r[0].slug}
-    name={r[0].title ?? r[0].slug}
-    author={r[0].author ?? 'unknown'}
-    kind="skill"
-    score={r[0].aggregate_score}
-    tier={tierOrUnscoped(r[0].tier)}
-    scannedAtRelative={r[0].scanned_at}
-    findingCount={r[0].findings_count}
-  />
-  <RecentScanCard
-    liveKey="recent-1"
-    slug={r[1].slug}
-    name={r[1].title ?? r[1].slug}
-    author={r[1].author ?? 'unknown'}
-    kind="skill"
-    score={r[1].aggregate_score}
-    tier={tierOrUnscoped(r[1].tier)}
-    scannedAtRelative={r[1].scanned_at}
-    findingCount={r[1].findings_count}
-  />
+  <RecentScanCard {...cards[0]} />
+  <RecentScanCard {...cards[1]} />
   <WireCell variant="teal" />
 
-  {/* Row 2 */}
   <TitleCell />
-  <RecentScanCard
-    liveKey="recent-2"
-    slug={r[2].slug}
-    name={r[2].title ?? r[2].slug}
-    author={r[2].author ?? 'unknown'}
-    kind="skill"
-    score={r[2].aggregate_score}
-    tier={tierOrUnscoped(r[2].tier)}
-    scannedAtRelative={r[2].scanned_at}
-    findingCount={r[2].findings_count}
-  />
-  <TrendScanCard
-    rank={1}
-    slug={t[0].slug}
-    name={t[0].title ?? t[0].slug}
-    score={t[0].aggregate_score}
-    tier={tierOrUnscoped(t[0].tier)}
-    installsLast7d={TREND_STATS[0].installs}
-    installsDelta={TREND_STATS[0].delta}
-    sparkBlocks={TREND_STATS[0].spark}
-  />
+  <RecentScanCard {...cards[2]} />
+  <RecentScanCard {...cards[3]} />
 
-  {/* Row 3 */}
   <WireCell variant="orange" />
-  <TrendScanCard
-    rank={2}
-    slug={t[1].slug}
-    name={t[1].title ?? t[1].slug}
-    score={t[1].aggregate_score}
-    tier={tierOrUnscoped(t[1].tier)}
-    installsLast7d={TREND_STATS[1].installs}
-    installsDelta={TREND_STATS[1].delta}
-    sparkBlocks={TREND_STATS[1].spark}
-  />
-  <TrendScanCard
-    rank={3}
-    slug={t[2].slug}
-    name={t[2].title ?? t[2].slug}
-    score={t[2].aggregate_score}
-    tier={tierOrUnscoped(t[2].tier)}
-    installsLast7d={TREND_STATS[2].installs}
-    installsDelta={TREND_STATS[2].delta}
-    sparkBlocks={TREND_STATS[2].spark}
-  />
+  <RecentScanCard {...cards[4]} />
+  <RecentScanCard {...cards[5]} />
 </div>

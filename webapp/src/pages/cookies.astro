@@ -11,7 +11,6 @@ export const prerender = true
  */
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import PageHead from '@ui/components/atoms/PageHead.tsx'
 import PageRidge from '@ui/components/atoms/PageRidge.tsx'
 import RidgeStars from '@ui/components/atoms/RidgeStars.tsx'
@@ -38,7 +37,7 @@ const toc = [
   title="Cookie Policy — SaferSkills"
   description="SaferSkills uses no cookies for analytics, advertising, or tracking. Cookieless analytics, no fingerprinting, and the only on-device storage is your theme preference."
 >
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle activePath={Astro.url.pathname} />
 
   <PageHead
     eyebrow="COOKIES · 10 · /COOKIES"

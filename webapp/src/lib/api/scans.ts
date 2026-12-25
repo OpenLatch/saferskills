@@ -41,16 +41,6 @@ export async function listRecentSubmissionScans({
   })
 }
 
-export async function listTrendingScans(
-  _opts: { limit?: number } = {}
-): Promise<ScanReportSummary[]> {
-  // TODO: wire to real install counts. Install tracking ships with the
-  // install CLI; until then `source=trending&order=installs_desc` has no
-  // valid backend mapping and would 422. Return empty so the caller cleanly
-  // falls back to the launch placeholder — no 422 / PostHog noise.
-  return []
-}
-
 /** One line of a finding's matched-line window (mirrors the `.ex-line` markup). */
 export interface EvidenceLine {
   line_no: number

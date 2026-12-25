@@ -34,14 +34,14 @@
     <g style="animation:ri0 28s linear infinite"><text x="34" y="76" fill="#0F766E" class="b">❯</text><text x="52" y="76" fill="#334155">npx saferskills info mcp-server-github</text></g>
 <rect class="caret" x="387.36" y="67" width="9" height="18" style="animation:c1 28s linear infinite, blink 1.05s steps(1,start) infinite"/>
 <g style="animation:ri1 28s linear infinite"><rect x="586" y="117" width="113.2" height="26" rx="13" fill="rgba(16,185,129,0.15)"/><text x="58" y="130" fill="#0F172A" class="b">mcp-server-github</text><text x="478" y="131" fill="#0A7A55" class="b big">97</text><text x="529" y="130" fill="#94A3B8">/ 100</text><text x="599" y="130" fill="#0A7A55" class="b">GREEN BAND</text></g>
-<g style="animation:ri2 28s linear infinite"><text x="58" y="157" fill="#94A3B8">identity 96 · integrity 98 · behavior 95 · provenance 99</text></g>
-<g style="animation:ri3 28s linear infinite"><text x="58" y="184" fill="#0F766E">✓ signed   ✓ no critical findings   ✓ provenance verified</text></g>
+<g style="animation:ri2 28s linear infinite"><text x="58" y="157" fill="#94A3B8">security 100 · supply chain 95 · maintenance 95 · transparency 95 · community 95</text></g>
+<g style="animation:ri3 28s linear infinite"><text x="58" y="184" fill="#0F766E">✓ no critical or high findings</text></g>
 <g style="animation:ri4 28s linear infinite"><text x="58" y="211" fill="#0D9488">↳ saferskills.ai/items/github--mcp-server--mcp-github</text></g>
 <g style="animation:ri5 28s linear infinite"><text x="34" y="265" fill="#0F766E" class="b">❯</text><text x="52" y="265" fill="#334155">npx saferskills install mcp-server-github</text></g>
 <rect class="caret" x="413.52000000000004" y="256" width="9" height="18" style="animation:c2 28s linear infinite, blink 1.05s steps(1,start) infinite"/>
 <g style="animation:ri6 28s linear infinite"><text x="58" y="292" fill="#94A3B8">⟳ re-checking trust score at install time … </text><text x="441.68" y="292" fill="#0A7A55" class="b">97/100 ✓</text></g>
 <g style="animation:ri7 28s linear infinite"><text x="58" y="319" fill="#334155">→ writing to detected agents: </text><text x="319.6" y="319" fill="#C2410C" class="b">claude-code, cursor</text></g>
-<g style="animation:ri8 28s linear infinite"><text x="58" y="346" fill="#0F766E">✓ installed · </text><text x="180.08" y="346" fill="#94A3B8">the safe path is the easy path</text></g>
+<g style="animation:ri8 28s linear infinite"><text x="58" y="346" fill="#0F766E">✓ installed · </text><text x="180.08" y="346" fill="#94A3B8">score re-checked before the write</text></g>
 <g style="animation:ri9 28s linear infinite"><text x="34" y="400" fill="#0F766E" class="b">❯</text><text x="52" y="400" fill="#334155">npx saferskills agent</text></g>
 <rect class="caret" x="239.12" y="391" width="9" height="18" style="animation:c3 28s linear infinite, blink 1.05s steps(1,start) infinite"/>
 <g style="animation:ri10 28s linear infinite"><text x="58" y="427" fill="#334155">⬡ minting run </text><text x="180.08" y="427" fill="#C2410C" class="b">"swift-otter"</text><text x="293.44000000000005" y="427" fill="#94A3B8"> · verifying signed pack ✓</text></g>

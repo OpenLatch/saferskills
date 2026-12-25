@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import CtaBand from '@ui/components/molecules/CtaBand.tsx'
 import Footer from '@ui/components/atoms/Footer.astro'
 
@@ -61,7 +60,7 @@ const [initialData, initialStats] = await Promise.all([
   title="Agents — SaferSkills"
   description="Every assembled AI agent, independently scanned for behavioral risk. Browse the public corpus — filter by score, runtime, and findings."
 >
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath={Astro.url.pathname} />
+  <NavBar client:idle activePath={Astro.url.pathname} />
 
   <h1 class="sr-only">Agents — the public corpus of independently-scanned agents</h1>
 
@@ -77,7 +76,7 @@ const [initialData, initialStats] = await Promise.all([
   <CtaBand
     client:visible
     title="Is your agent in the index?"
-    lead="~30 seconds, no account. Every public agent scan gets a permanent, shareable Agent Report — and lands here, newest first."
+    lead="Free. No account. Every public agent scan gets a permanent, shareable Agent Report — and lands here, newest first."
     primaryAction={{ label: 'Scan an agent', href: '/scan?mode=agent' }}
     secondaryAction={{ label: 'Browse the capabilities', href: '/capabilities' }}
   />

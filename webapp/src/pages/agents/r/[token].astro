@@ -3,7 +3,6 @@ export const prerender = false
 
 import Base from '@/layouts/Base.astro'
 import NavBar from '@ui/components/molecules/NavBar.tsx'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import { runtimeLabel } from '@ui/components/atoms/RuntimeMonogram.tsx'
 import ExpiryCountdown from '@/components/scan/ExpiryCountdown.tsx'
 import CtaBand from '@ui/components/molecules/CtaBand.tsx'
@@ -72,7 +71,7 @@ const runtimeName = runtimeLabel(run.runtime)
 ---
 
 <Base title={`Private agent scan — ${run.agent_name} — SaferSkills`} noindex={true}>
-  <NavBar client:idle ghCount={stats?.github_stars ?? FALLBACK_GITHUB_STARS} activePath="/agents" />
+  <NavBar client:idle ghCount={stats?.github_stars ?? undefined} activePath="/agents" />
 
   <section class="private-banner" data-screen-label="Private banner">
     <div class="container">

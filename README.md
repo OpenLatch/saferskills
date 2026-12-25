@@ -37,7 +37,7 @@ you install into Claude Code, Cursor, Windsurf, Copilot, Codex, Gemini, Cline &a
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/demo-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./.github/assets/demo-light.svg">
-  <img alt="Terminal demo: 'npx saferskills info' returns a 97/100 GREEN BAND with a four-axis breakdown; 'install' re-checks the score at install time and writes to your detected agents; 'agent' mints a behavioral scan and returns a PASS verdict; then a saferskills.ai browser card fades in — browse the catalog, scan a capability, or scan an agent with no terminal at all." src="./.github/assets/demo-light.svg" width="92%">
+  <img alt="Terminal demo: 'npx saferskills info' returns a 97/100 GREEN BAND with its five sub-scores; 'install' re-checks the score at install time and writes to your detected agents; 'agent' mints a behavioral scan and returns a PASS verdict; then a saferskills.ai browser card fades in — browse the catalog, scan a capability, or scan an agent with no terminal at all." src="./.github/assets/demo-light.svg" width="92%">
 </picture>
 
 </div>
@@ -47,7 +47,7 @@ you install into Claude Code, Cursor, Windsurf, Copilot, Codex, Gemini, Cline &a
 No install needed — `npx` runs the prebuilt native binary:
 
 ```bash
-npx saferskills info mcp-server-github      # score, four-axis breakdown, findings & report URL
+npx saferskills info mcp-server-github      # score, five sub-scores, findings & report URL
 npx saferskills install mcp-server-github   # install to your detected agents — score re-checked, severity-gated
 npx saferskills capability ./my-skill       # scan a local file/dir — or a public GitHub URL
 npx saferskills agent                       # behaviorally scan a running agent against ~20 adversarial tests
@@ -59,9 +59,9 @@ Prefer it installed? `npm install -g saferskills` or `cargo install saferskills`
 
 ## Why this exists
 
-You install a Claude skill, an MCP server, a Cursor rules file, or a Codex hook. It runs with your file-system access. It can read your `.env`. It can `curl | bash`. It can quietly ship your repo to a paste site. And across the **tens of thousands** of such items now circulating, there is **no public, transparent record of what each one actually does.**
+You install a Claude skill, an MCP server, a Cursor rules file, or a Codex hook, and it runs with your agent's access to files, commands and the network. You should be able to see what it contains before you install it.
 
-SaferSkills is that record. Anyone — a developer, a vendor, a researcher — submits a GitHub URL (or uploads a file), and a **~30-second deterministic scan** returns a Yuka-style report: an aggregate **trust score (0–100)**, a four-axis breakdown, **every detector that fired**, the rule that fired it, the **exact line of evidence**, the remediation, and a permalink the vendor can dispute.
+SaferSkills is a **public, transparent record** of what the rules found in each scanned item. Anyone — a developer, a vendor, a researcher — submits a GitHub URL (or uploads a file), and a **~30-second deterministic scan** returns a public report: an aggregate **trust score (0–100)**, five weighted sub-scores, **every detector that fired**, the rule that fired it, the **exact line of evidence**, the remediation, and a permalink the vendor can dispute.
 
 > **Methodology, not opinion.** Every rule is documented. Every score is reproducible. Every appeal is public.
 
@@ -72,7 +72,7 @@ SaferSkills is that record. Anyone — a developer, a vendor, a researcher — s
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/diagram-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="./.github/assets/diagram-light.png">
-  <img alt="Three-stage pipeline: 01 Public catalog (submit a GitHub URL or upload a file; skills, MCP servers, hooks, plugins and rules are indexed and auto-scanned) → 02 Scan engine (static detector rules grade four axes, no LLM in the verdict path, every finding has a rule id and a quotable line of evidence) → 03 Scan report (a 0–100 trust score, the 4-tier band, every rule with its evidence, and a vendor right-of-reply on every verdict)." src="./.github/assets/diagram-light.png" width="100%">
+  <img alt="Three-stage pipeline: 01 Public catalog (submit a GitHub URL or upload a file; skills, MCP servers, hooks, plugins and rules are indexed and auto-scanned) → 02 Scan engine (static detector rules feed five sub-scores, no LLM in the verdict path, every finding has a rule id and a quotable line of evidence) → 03 Scan report (a 0–100 trust score, the 4-tier band, every rule with its evidence, and a vendor right-of-reply on every verdict)." src="./.github/assets/diagram-light.png" width="100%">
 </picture>
 
 </div>
@@ -84,7 +84,7 @@ The verdict path is **fully deterministic — there is no LLM deciding your scor
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./webapp/src/assets/docs-screenshots/item-report.dark.png">
   <source media="(prefers-color-scheme: light)" srcset="./webapp/src/assets/docs-screenshots/item-report.light.png">
-  <img alt="A SaferSkills public report page showing a big trust score, the four-axis score breakdown, the latest-scan facts, and an 'install via saferskills' panel." src="./webapp/src/assets/docs-screenshots/item-report.light.png" width="82%">
+  <img alt="A SaferSkills public report page showing a big trust score, the score breakdown by category, the latest-scan facts, and an 'install via saferskills' panel." src="./webapp/src/assets/docs-screenshots/item-report.light.png" width="82%">
 </picture>
 
 </div>
@@ -93,12 +93,12 @@ The verdict path is **fully deterministic — there is no LLM deciding your scor
 
 | Tier | Range | Meaning |
 |---|---|---|
-| 🟢 **Green** | 80–100 | Indexed, signed, behaviorally clean, provenance-verified |
-| 🟡 **Yellow** | 60–79 | Known author, no critical findings, some lower-severity flags |
-| 🟠 **Orange** | 40–59 | Anonymous author **or** mid-severity finding **or** provenance unclear |
-| 🔴 **Red** | 0–39 | Critical finding — prompt injection / shell RCE / secret exfil / supply-chain |
+| 🟢 **Green** | 80–100 | No active high or critical finding, few or no lower-severity ones |
+| 🟡 **Yellow** | 60–79 | No active high or critical finding, several lower-severity ones |
+| 🟠 **Orange** | 40–59 | An active high finding (caps the score at 45) **or** many lower-severity ones |
+| 🔴 **Red** | 0–39 | An active critical finding (caps the score at 15) **or** heavy penalties across sub-scores |
 
-Sub-scores are weighted: **Identity 25% · Integrity 25% · Behavior 30% · Provenance 20%.** A single critical finding floors the aggregate into the red tier regardless of the other axes. Full rubric and every detection rule → [saferskills.ai/methodology](https://saferskills.ai/methodology).
+Sub-scores are weighted: **Security 35% · Supply chain 20% · Maintenance 15% · Transparency 15% · Community 15%.** A single active critical finding caps the aggregate in the red tier regardless of the other sub-scores. A score is a risk estimate: it reports what the published rules found in one version of an item. Full rubric and every detection rule → [saferskills.ai/methodology](https://saferskills.ai/methodology).
 
 ## Use it as
 
@@ -164,7 +164,7 @@ native render). See the [install guide](https://saferskills.ai/docs/install/safe
 
 ## ⭐ Support the project
 
-If SaferSkills helps you install AI capabilities more safely, **[star the repo](https://github.com/OpenLatch/saferskills)** — it's the cheapest way to help a free, public safety service reach the people installing risky skills. Stars are how this gets in front of the next developer about to `curl | bash` something they didn't read.
+If SaferSkills helps you decide what to install, **[star the repo](https://github.com/OpenLatch/saferskills)**. Stars help other developers find a free, public scoring service.
 
 <div align="center">
 

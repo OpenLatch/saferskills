@@ -87,9 +87,7 @@ export default function AgentScanHeroCard() {
                 →
               </span>
             </a>
-            <span className="meta">
-              avg <b>5min</b> · free
-            </span>
+            <span className="meta">free</span>
           </>
         )}
       </div>

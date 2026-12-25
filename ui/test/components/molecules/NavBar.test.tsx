@@ -17,10 +17,10 @@ describe('NavBar', () => {
   })
 
   it('renders the GhStar with a count', () => {
-    render(<NavBar ghCount={26908} />)
+    render(<NavBar ghCount={1234} />)
     expect(screen.getByRole('link', { name: /Star.*GitHub/i })).toBeInTheDocument()
     // Desktop + (hidden) drawer each render the chip.
-    expect(screen.getAllByText('26.9k')).toHaveLength(2)
+    expect(screen.getAllByText('1.2k')).toHaveLength(2)
   })
 
   // Regression: the GhStar must appear on EVERY page even when the route does

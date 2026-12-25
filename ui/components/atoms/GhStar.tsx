@@ -26,10 +26,10 @@ export default function GhStar({
 }: {
   repo?: string
   /**
-   * SSR placeholder star count. Optional: when omitted the count chip renders
-   * empty and the site-wide `NavStars` island fills it live on the client — so
-   * the GhStar is always present in the NavBar even on a page that doesn't
-   * compute a count. Never gate the GhStar's rendering on this value.
+   * Live star count, when the page has one at render time. Pass a real count or
+   * nothing, never a placeholder. When omitted the count chip renders empty,
+   * which hides it (CSS `:empty`), until the site-wide `NavStars` island fills
+   * it. Never gate the GhStar's rendering on this value.
    */
   count?: number
   className?: string

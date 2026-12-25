@@ -13,7 +13,6 @@ import DocsPagination from '@/components/docs/DocsPagination.astro'
 import DocsSearch from '@/components/docs/DocsSearch.tsx'
 import DocsSidebar from '@/components/docs/DocsSidebar.astro'
 import DocsToc from '@/components/docs/DocsToc.astro'
-import { FALLBACK_GITHUB_STARS } from '@/data/launch-fallbacks'
 import Base from '@/layouts/Base.astro'
 import { buildDocsNav, docsHref, flattenNav, idToSlug, sectionLabel } from '@/lib/docs/nav'
 import Footer from '@ui/components/atoms/Footer.astro'
@@ -64,7 +63,7 @@ const updatedLabel = entry.data.updated
   description={entry.data.description}
   bodyClass="docs-body"
 >
-  <NavBar client:idle ghCount={FALLBACK_GITHUB_STARS} activePath="/docs" />
+  <NavBar client:idle activePath="/docs" />
 
   <PageHead
     className="docs-page-head"
