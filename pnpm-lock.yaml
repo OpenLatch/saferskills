@@ -32,20 +32,20 @@ importers:
   ui:
     dependencies:
       '@fontsource-variable/anybody':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/dm-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/nanum-pen-script':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/onest':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/space-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(yaml@2.9.1))
@@ -108,20 +108,20 @@ importers:
         specifier: ^7.1.10
         version: 7.1.10(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.1)(jiti@2.7.0)(yaml@2.9.1))
       '@fontsource-variable/anybody':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/dm-sans':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/nanum-pen-script':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/onest':
-        specifier: ^5.3.2
-        version: 5.3.2
+        specifier: ^6.0.0
+        version: 6.0.0
       '@fontsource/space-mono':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.0.0
+        version: 6.0.0
       '@resvg/resvg-js':
         specifier: ^2.6.2
         version: 2.6.2
@@ -992,20 +992,20 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource-variable/anybody@5.3.1':
-    resolution: {integrity: sha512-xS8yhGWXhaO8YURvQYuAni0oiss0MwoPn2ipppUNvQt+di0MoByCKxP2nBvFwPc78iQcYnNL8TT0XmJHaCdc5w==}
+  '@fontsource-variable/anybody@6.0.0':
+    resolution: {integrity: sha512-L1JRgIho7IvN5/SS43h8N8FLbr6YhQ9t/yAXlI9zlrkGdnQ8VO8EW8dsux3EMNJAjd/8rvGy1nvq1HOZG99G4g==}
 
-  '@fontsource/dm-sans@5.3.1':
-    resolution: {integrity: sha512-qe5M3z4+aqz7XsfqUCCNnLDnjb1K/NbejQMdgtEECgT2skQLzFpStZrJFPkNRUoNhZaejt6xba57uA+FRyEzJg==}
+  '@fontsource/dm-sans@6.0.0':
+    resolution: {integrity: sha512-tJpDmJmDdjs0IE7RGnELmZOhITiBtoemL6HOvcaD6Li3+itQkPRpCdyTbaQhIY/T+tKg4uyr7TvY1Eo0A+YWAg==}
 
-  '@fontsource/nanum-pen-script@5.3.1':
-    resolution: {integrity: sha512-rEj1lFM1bwsXuwNIg7ZIsJq9vQWoNillCEbnlH3ZD0vjreNGswMngKA+bYtxJQLrf7Kx4LjyByxhy232EfOkhA==}
+  '@fontsource/nanum-pen-script@6.0.0':
+    resolution: {integrity: sha512-nx0S2AyYqaIl/rMbGw7/zSS5mBA1Y6dZTIekQk8PI+fUV35aFeGsmI+ycG6m7u2XstbCHRz2XSJszDxoVnj8qg==}
 
-  '@fontsource/onest@5.3.2':
-    resolution: {integrity: sha512-71KtKtNMC+9uKX7A6y4pOnfO9SKfiIb7zpOpTFme1ZnTo3V2kxgMrsw990kAogutUBUqW0kntA59ruDl/0z2pw==}
+  '@fontsource/onest@6.0.0':
+    resolution: {integrity: sha512-U7HM8MbQCCIiF9ccBhUYDoGmkjJVzTvkDoGC7r7axA0V7Qx1iB1vX1Dtb8DuTcHogbYKoCpxvW4Asd8e4cmOrg==}
 
-  '@fontsource/space-mono@5.3.1':
-    resolution: {integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==}
+  '@fontsource/space-mono@6.0.0':
+    resolution: {integrity: sha512-gwL/cN6um1agd+wAeK4l1q5zKyOvgPeZ64bAxBWzgTMYswoACEyvXHnEtq+vA8XYAaHsTUSk8K/4byhNUNeAgw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -5649,15 +5649,15 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource-variable/anybody@5.3.1': {}
+  '@fontsource-variable/anybody@6.0.0': {}
 
-  '@fontsource/dm-sans@5.3.1': {}
+  '@fontsource/dm-sans@6.0.0': {}
 
-  '@fontsource/nanum-pen-script@5.3.1': {}
+  '@fontsource/nanum-pen-script@6.0.0': {}
 
-  '@fontsource/onest@5.3.2': {}
+  '@fontsource/onest@6.0.0': {}
 
-  '@fontsource/space-mono@5.3.1': {}
+  '@fontsource/space-mono@6.0.0': {}
 
   '@img/colour@1.1.0':
     optional: true
