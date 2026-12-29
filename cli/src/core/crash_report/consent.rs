@@ -72,8 +72,8 @@ pub fn resolve(config_path: &Path, key_present: bool) -> Resolved {
         return Resolved::disabled(DecidedBy::DisabledEnv);
     }
     // The universal kill-switches that also silence PostHog telemetry. Honoured
-    // here so a single opt-out covers both legs (telemetry.rs::opted_out_env).
-    if env_present("SAFERSKILLS_NO_TELEMETRY") || env_present("DO_NOT_TRACK") || env_present("CI") {
+    // here so a single opt-out covers both legs.
+    if crate::core::telemetry::opted_out_env() {
         return Resolved::disabled(DecidedBy::UniversalOptOut);
     }
     if !key_present {
@@ -93,10 +93,6 @@ pub fn resolve(config_path: &Path, key_present: bool) -> Resolved {
             decided_by: DecidedBy::DefaultEnabled,
         },
     }
-}
-
-fn env_present(key: &str) -> bool {
-    std::env::var_os(key).is_some_and(|v| !v.is_empty())
 }
 
 fn is_truthy_env(name: &str) -> bool {

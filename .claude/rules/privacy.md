@@ -1,10 +1,10 @@
 # Privacy
 
-Always-on rule. Controller = OpenLatch EU / France (CNIL). Privacy contact: `privacy@openlatch.ai`. Public disclosure lives in `webapp/src/pages/privacy.astro`.
+Always-on rule. Controller = OpenLatch, Inc. (Delaware, USA); operations run by its subsidiary OpenLatch SAS (France, CNIL). Privacy contact: `privacy@openlatch.ai`. Public disclosure lives in `webapp/src/pages/privacy.astro`.
 
 ## Controller and legal basis
 
-- **Controller**: OpenLatch, registered in France. Lead supervisory authority: CNIL (`www.cnil.fr`). No statutory DPO required.
+- **Controller**: OpenLatch, Inc., a Delaware corporation. Its wholly owned subsidiary, OpenLatch SAS (France), employs the staff and runs operations. Lead supervisory authority: CNIL (`www.cnil.fr`). No statutory DPO required.
 - **Legal basis**: legitimate interest (Art. 6(1)(f) GDPR) for security research, abuse prevention, and service improvement. Consent basis applies only to the newsletter (not yet active).
 - **Cookieless-by-design**: PostHog runs in cookieless mode (EU region). No tracking cookies, no persistent device identifiers, no cookie-consent banner required.
 

@@ -1,0 +1,7 @@
+# Abstraction-police allowlist. One pair per line, `A <> B -- reason`; `#` comments. Pairs here are never consolidated.
+services/api/app/scan/discovery.py:_frontmatter_name <> services/api/app/scan/upload.py:_frontmatter_name -- yaml.safe_load of the whole file vs a regex over the first 8192 bytes; results differ for quoted, non-string and late names
+services/api/app/ingestion/sources/mcp_registry.py:_parse_github_coords <> npm.py:_parse_github_coords <> pypi.py:_parse_github_coords -- three parsers accepting different URL shapes (prefix match / SSH forms / None tolerance)
+services/api/app/agent_scan/run_token.py:_b64url <> services/api/app/services/cli_pow.py:_b64url -- cli_pow.py is the documented byte-layout mirror of cli/src/core/pow.rs and stays self-contained
+webapp/src/components/NavStars.tsx:formatStars <> ui/components/atoms/GhStar.tsx:formatStars -- documented mirror across the ui/webapp boundary; the ui copy is not exported
+webapp relAge (components/scan/ScanRecents.astro, pages/items/[slug].astro) <> webapp/src/components/catalog/constants.ts:relativeAge -- different units, an "ago" suffix and different null handling
+cli/src/commands/info.rs:ranked_findings <> cli/src/commands/install.rs:ranked_findings -- borrowed vs cloned return; not the same shape

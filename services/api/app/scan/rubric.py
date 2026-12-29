@@ -178,8 +178,3 @@ def by_kind(kind: str) -> list[RubricRule]:
     }
     targets = aliases.get(kind, [kind])
     return [r for r in RULES.values() if any(t in r.applies_to for t in targets)]
-
-
-def count_for(sub_score: SubScore) -> int:
-    """Number of evaluable rules for a sub-score (used for KPI tiles)."""
-    return sum(1 for r in by_sub_score(sub_score) if r.is_directly_evaluable)

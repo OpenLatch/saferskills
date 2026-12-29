@@ -40,11 +40,6 @@ def run_status_style(status: str) -> str:
     return RUN_STATUS_STYLE.get(status, "white")
 
 
-def status_markup(status: str) -> str:
-    """Status name wrapped in its colour for a Rich-markup cell."""
-    return f"[{status_style(status)}]{status}[/]"
-
-
 def _parse(iso: str | None) -> dt.datetime | None:
     if not iso:
         return None

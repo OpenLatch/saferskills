@@ -61,7 +61,7 @@ fn env_bool(key: &str) -> Option<bool> {
 }
 
 /// Whether any universal opt-out env var is set.
-fn opted_out_env() -> bool {
+pub(crate) fn opted_out_env() -> bool {
     env_present("SAFERSKILLS_NO_TELEMETRY") || env_present("DO_NOT_TRACK") || env_present("CI")
 }
 
