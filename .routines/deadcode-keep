@@ -1,0 +1,35 @@
+# Dead-code sweep keep list: one path glob or symbol per line, `#` comments.
+# Analyzer hits that were checked and kept, each with its reason.
+
+# knip "unused file": a parked page (the leading underscore keeps Astro from routing it) and its stylesheet;
+# webapp/test/pages/research.test.ts and the static sitemap still name the route, so it reads as held back, not leftover
+webapp/src/pages/research/_state-of-ai-agent-skill-security.astro
+webapp/src/styles/page-research.css
+# knip "unused files": config and scripts run by path (commitlint, Ladle, the generators, the CLI's npm wrapper)
+commitlint.config.js
+scripts/*.cjs
+ui/.ladle/vite.config.mjs
+ui/docs/tailwind/tailwind.config.js
+cli/npm/saferskills/lib/*.js
+# knip "unused dependency": fonts and Tailwind are imported from CSS; ajv is required by scripts/*.cjs;
+# @astrojs/check, @biomejs/biome, @posthog/cli and pagefind are run as binaries
+webapp/package.json:@fontsource*
+webapp/package.json:tailwindcss
+ui/package.json:@tailwindcss/vite
+package.json:ajv
+webapp/package.json:@astrojs/check
+webapp/package.json:@biomejs/biome
+webapp/package.json:@posthog/cli
+webapp/package.json:pagefind
+# knip "unused dependency", no import found: tslib and @emnapi/runtime look like deliberate pins for a
+# transitive consumer; unverified, left for a human
+webapp/package.json:tslib
+webapp/package.json:@emnapi/runtime
+# knip "unused export" fetchScanById: named by .claude/rules/frontend-patterns.md as the scan read helper
+webapp/src/lib/api/scans.ts:fetchScanById
+# vulture: an exception of the ingestion family and a request DTO with no reader yet; members of a documented
+# set, not provably leftover
+services/api/app/ingestion/framework/exceptions.py:AdapterPausedError
+services/api/app/schemas/agent_scan.py:AgentScanPasteBackRequest
+# vulture: the example flag constant the feature-flag module documents
+services/api/app/core/feature_flags.py:EXAMPLE_FLAG

@@ -27,14 +27,10 @@ clap_mangen = "0.2"                  # man-page generation from the same Command
 inquire = "0.7"                      # interactive prompts
 indicatif = "0.18"                   # spinners → stderr
 terminal_size = "0.4"                # exact terminal width for the banner rule (already in-tree via console)
-anstream = "0.6"
-anstyle = "1"
-colorchoice-clap = "1"
 # rustls-tls enabled directly at the binary level (single crate ⇒ no feature
 # unification trick needed). The `cli-rustls` CI lane greps the dep tree to
 # keep openssl-sys / native-tls out.
 reqwest = { version = "0.12", features = ["json", "stream", "multipart", "rustls-tls"], default-features = false }
-reqwest-eventsource = "0.6"          # SSE (scan progress stream)
 sha2 = "0.10"                        # pure-Rust SHA-256 for the PoW solver (rustls-safe; no openssl)
 ed25519-dalek = { version = "3", default-features = false, features = ["alloc"] }   # verify-only pack-signature check (pure-Rust, rustls-safe — keeps cli-rustls green)
 base64 = "0.22"                      # decode the STANDARD-base64 pack signature + pubkey headers (rustls-safe)
@@ -54,7 +50,6 @@ toml_edit = "0.22"                   # format-preserving MCP-config writes
 jsonc-parser = { version = "0.32", features = ["cst", "serde", "serde_json"] }   # JSONC agent configs
 zip = { version = "9", default-features = false, features = ["deflate"] }        # upload packaging for scan
 strsim = "0.11"                      # jaro_winkler did-you-mean
-anyhow = "1"
 thiserror = "2"
 miette = { version = "7", features = ["fancy"] }
 dirs = "6"
