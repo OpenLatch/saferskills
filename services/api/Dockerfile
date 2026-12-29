@@ -6,7 +6,7 @@
 # Without it the engine loads 0 rules and every scan scores a fake 100. Paths below
 # are repo-root-relative.
 
-FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS builder
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS builder
 WORKDIR /app
 
 ENV UV_LINK_MODE=copy \
@@ -35,7 +35,7 @@ COPY services/api/migrations/ ./migrations/
 COPY rubric/ ./rubric/
 
 # ── runtime image ────────────────────────────────────────────────────────
-FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS runtime
+FROM python:3.15-slim@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS runtime
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
