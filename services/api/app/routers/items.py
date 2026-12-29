@@ -21,7 +21,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
-from sqlalchemy import ColumnElement, asc, desc, func, nulls_last, or_, select, text, true
+from sqlalchemy import ColumnElement, Select, asc, desc, func, nulls_last, or_, select, text, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -240,38 +240,19 @@ async def _compute_facets(session: AsyncSession) -> CatalogFacets:
     )
 
 
-@router.get("", response_model=CatalogListEnvelope)
-async def list_items(
-    kind: list[str] | None = Query(default=None),
-    agent: list[str] | None = Query(default=None),
-    popularity_tier: list[str] | None = Query(default=None),
-    score_min: int = Query(default=0, ge=0, le=100),
-    score_max: int = Query(default=100, ge=0, le=100),
-    scan_tier: list[str] | None = Query(default=None),
-    artifact_source: Literal["github", "upload"] | None = Query(
-        default=None,
-        description=(
-            "Provenance filter on the catalog item's source_kind. NOT named "
-            "`source` (that is the scan TRIGGER enum)."
-        ),
-    ),
-    q: str | None = Query(default=None, max_length=200),
-    show_low_quality: bool = Query(
-        default=False,
-        alias="showLowQuality",
-        description="Include low/empty quality_tier items (default hides them).",
-    ),
-    sort: SortKey = Query(default="most_installed"),
-    limit: int = Query(default=25, ge=1, le=100),
-    page: int = Query(default=1, ge=1),
-    cursor: str | None = Query(default=None),
-    session: AsyncSession = Depends(get_session),
-    session_factory: SessionFactory = Depends(get_session_factory),
-) -> CatalogListEnvelope:
-    """Catalog list with filters and sorting."""
-    # Score, tier and scan time come from `catalog_items.latest_scan_*`, so nothing here
-    # reads `scans`. Only the activity sorts join install counts.
-    quarter_ago = datetime.now(tz=UTC) - timedelta(days=_ACTIVITY_DAYS)
+def _list_filters(
+    *,
+    kind: list[str] | None,
+    agent: list[str] | None,
+    popularity_tier: list[str] | None,
+    score_min: int,
+    score_max: int,
+    scan_tier: list[str] | None,
+    artifact_source: Literal["github", "upload"] | None,
+    q: str | None,
+    show_low_quality: bool,
+) -> list[ColumnElement[bool]]:
+    """WHERE clauses of the catalog list, shared by the page query and its total."""
     filters: list[ColumnElement[bool]] = [cast("ColumnElement[bool]", LISTED_ITEM)]
 
     # Soft quality gate: the default catalog hides low/empty items;
@@ -312,6 +293,179 @@ async def list_items(
                 ).bindparams(q=q),
             )
         )
+    return filters
+
+
+def _order_by_activity(
+    stmt: Select[tuple[CatalogItem]],
+    sort: Literal["most_active", "least_active"],
+    quarter_ago: datetime,
+) -> Select[tuple[CatalogItem]]:
+    # Per-item install count over the trailing quarter. 1 row per item (grouped),
+    # so the LEFT JOIN stays 1:1. install_events is CLI telemetry
+    # (`.claude/rules/privacy.md`); when empty every count is 0.
+    install_quarter = (
+        select(
+            InstallEvent.catalog_item_id.label("ci_id"),
+            func.count().label("install_count"),
+        )
+        .where(InstallEvent.created_at >= quarter_ago)
+        .group_by(InstallEvent.catalog_item_id)
+        .subquery()
+    )
+    activity_count = func.coalesce(install_quarter.c.install_count, 0)
+    stmt = stmt.join(install_quarter, install_quarter.c.ci_id == CatalogItem.id, isouter=True)
+    order = desc(activity_count) if sort == "most_active" else asc(activity_count)
+    return stmt.order_by(order, CatalogItem.slug)
+
+
+def _order_items(
+    stmt: Select[tuple[CatalogItem]], *, sort: SortKey, q: str | None, quarter_ago: datetime
+) -> Select[tuple[CatalogItem]]:
+    """Apply the catalog list's ORDER BY, always tie-broken by slug."""
+    if q and sort == "most_installed":
+        # Relevance-first when searching: blend ts_rank (0.7) + normalized
+        # popularity (0.3) so a strong name match isn't drowned by a popular
+        # near-miss. Ties broken by slug for a stable keyset.
+        # This is the *default* (Trend) ordering for a search; an explicit
+        # column-header sort (highest/lowest_score, recent, most_starred) below
+        # overrides it so sorting works while a query is active — the `q` WHERE
+        # filter above is untouched, so the result set stays search-scoped.
+        return stmt.order_by(
+            text(
+                "ts_rank(catalog_items.search_vector, websearch_to_tsquery('english', :q)) * 0.7 "
+                "+ (catalog_items.popularity_score / 100.0) * 0.3 DESC"
+            ).bindparams(q=q),
+            CatalogItem.slug,
+        )
+    if sort == "highest_score":
+        return stmt.order_by(CatalogItem.latest_scan_score.desc().nulls_last(), CatalogItem.slug)
+    if sort == "lowest_score":
+        return stmt.order_by(CatalogItem.latest_scan_score.asc().nulls_last(), CatalogItem.slug)
+    if sort == "recent":
+        return stmt.order_by(desc(CatalogItem.updated_at), CatalogItem.slug)
+    if sort == "oldest":
+        return stmt.order_by(asc(CatalogItem.updated_at), CatalogItem.slug)
+    if sort == "name_asc":
+        return stmt.order_by(asc(func.lower(CatalogItem.display_name)), CatalogItem.slug)
+    if sort == "name_desc":
+        return stmt.order_by(desc(func.lower(CatalogItem.display_name)), CatalogItem.slug)
+    if sort in ("description_asc", "description_desc"):
+        # Sort by description text; empty/NULL descriptions always sort last
+        # regardless of direction (a blank cell at the top reads as broken).
+        # Description lives in the item_metadata JSONB, not a column.
+        body = func.nullif(CatalogItem.item_metadata["description"].astext, "")
+        ordered = asc(func.lower(body)) if sort == "description_asc" else desc(func.lower(body))
+        return stmt.order_by(nulls_last(ordered), CatalogItem.slug)
+    if sort in ("most_active", "least_active"):
+        return _order_by_activity(stmt, sort, quarter_ago)
+    if sort == "least_installed":
+        return stmt.order_by(asc(CatalogItem.popularity_score), CatalogItem.slug)
+    # most_starred and most_installed (default)
+    return stmt.order_by(desc(CatalogItem.popularity_score), CatalogItem.slug)
+
+
+async def _findings_by_scan(session: AsyncSession, scan_ids: Sequence[UUID]) -> dict[UUID, int]:
+    """Finding count per scan id; a scan without findings has no entry."""
+    if not scan_ids:
+        return {}
+    finding_rows = (
+        await session.execute(
+            select(Finding.scan_id, func.count(Finding.id))
+            .where(Finding.scan_id.in_(scan_ids))
+            .group_by(Finding.scan_id)
+        )
+    ).all()
+    return {scan_id: int(count) for scan_id, count in finding_rows}
+
+
+async def _registries_by_item(
+    session: AsyncSession, item_ids: Sequence[UUID]
+) -> dict[str, list[str]]:
+    # Per-item registry list — lookup ItemSource.registry_id for each id.
+    registries_by_item: dict[str, list[str]] = {}
+    if not item_ids:
+        return registries_by_item
+    reg_rows = (
+        await session.execute(
+            select(ItemSource.catalog_item_id, ItemSource.registry_id).where(
+                ItemSource.catalog_item_id.in_(item_ids)
+            )
+        )
+    ).all()
+    for ci_id, reg_id in reg_rows:
+        registries_by_item.setdefault(str(ci_id), []).append(reg_id)
+    return registries_by_item
+
+
+async def _sparkline_by_item(
+    session: AsyncSession, item_ids: Sequence[UUID], quarter_ago: datetime
+) -> dict[str, list[int]]:
+    # Per-item install-activity sparkline: 13 weekly buckets over the trailing
+    # quarter, oldest→newest. Scoped to the current page's items (cheap), so the
+    # query is bounded regardless of catalog size. Empty install_events → all-zero
+    # rows; the frontend then renders its popularity-seeded launch placeholder.
+    sparkline_by_item: dict[str, list[int]] = {}
+    if not item_ids:
+        return sparkline_by_item
+    act_rows = (
+        await session.execute(
+            select(InstallEvent.catalog_item_id, InstallEvent.created_at).where(
+                InstallEvent.catalog_item_id.in_(item_ids),
+                InstallEvent.created_at >= quarter_ago,
+            )
+        )
+    ).all()
+    for ci_id, created in act_rows:
+        buckets = sparkline_by_item.setdefault(str(ci_id), [0] * _ACTIVITY_WEEKS)
+        idx = min(_ACTIVITY_WEEKS - 1, max(0, (created - quarter_ago).days // 7))
+        buckets[idx] += 1
+    return sparkline_by_item
+
+
+@router.get("", response_model=CatalogListEnvelope)
+async def list_items(
+    kind: list[str] | None = Query(default=None),
+    agent: list[str] | None = Query(default=None),
+    popularity_tier: list[str] | None = Query(default=None),
+    score_min: int = Query(default=0, ge=0, le=100),
+    score_max: int = Query(default=100, ge=0, le=100),
+    scan_tier: list[str] | None = Query(default=None),
+    artifact_source: Literal["github", "upload"] | None = Query(
+        default=None,
+        description=(
+            "Provenance filter on the catalog item's source_kind. NOT named "
+            "`source` (that is the scan TRIGGER enum)."
+        ),
+    ),
+    q: str | None = Query(default=None, max_length=200),
+    show_low_quality: bool = Query(
+        default=False,
+        alias="showLowQuality",
+        description="Include low/empty quality_tier items (default hides them).",
+    ),
+    sort: SortKey = Query(default="most_installed"),
+    limit: int = Query(default=25, ge=1, le=100),
+    page: int = Query(default=1, ge=1),
+    cursor: str | None = Query(default=None),
+    session: AsyncSession = Depends(get_session),
+    session_factory: SessionFactory = Depends(get_session_factory),
+) -> CatalogListEnvelope:
+    """Catalog list with filters and sorting."""
+    # Score, tier and scan time come from `catalog_items.latest_scan_*`, so nothing here
+    # reads `scans`. Only the activity sorts join install counts.
+    quarter_ago = datetime.now(tz=UTC) - timedelta(days=_ACTIVITY_DAYS)
+    filters = _list_filters(
+        kind=kind,
+        agent=agent,
+        popularity_tier=popularity_tier,
+        score_min=score_min,
+        score_max=score_max,
+        scan_tier=scan_tier,
+        artifact_source=artifact_source,
+        q=q,
+        show_low_quality=show_low_quality,
+    )
 
     # Filtered total (respects every filter above) — drives total_pages. Counting most
     # of the catalog is the one costly step left here and the pager tolerates a slightly
@@ -347,63 +501,7 @@ async def list_items(
         decoded = _decode_cursor(cursor)
         stmt = stmt.where(CatalogItem.slug > decoded)
 
-    if q and sort == "most_installed":
-        # Relevance-first when searching: blend ts_rank (0.7) + normalized
-        # popularity (0.3) so a strong name match isn't drowned by a popular
-        # near-miss. Ties broken by slug for a stable keyset.
-        # This is the *default* (Trend) ordering for a search; an explicit
-        # column-header sort (highest/lowest_score, recent, most_starred) below
-        # overrides it so sorting works while a query is active — the `q` WHERE
-        # filter above is untouched, so the result set stays search-scoped.
-        stmt = stmt.order_by(
-            text(
-                "ts_rank(catalog_items.search_vector, websearch_to_tsquery('english', :q)) * 0.7 "
-                "+ (catalog_items.popularity_score / 100.0) * 0.3 DESC"
-            ).bindparams(q=q),
-            CatalogItem.slug,
-        )
-    elif sort == "highest_score":
-        stmt = stmt.order_by(CatalogItem.latest_scan_score.desc().nulls_last(), CatalogItem.slug)
-    elif sort == "lowest_score":
-        stmt = stmt.order_by(CatalogItem.latest_scan_score.asc().nulls_last(), CatalogItem.slug)
-    elif sort == "recent":
-        stmt = stmt.order_by(desc(CatalogItem.updated_at), CatalogItem.slug)
-    elif sort == "oldest":
-        stmt = stmt.order_by(asc(CatalogItem.updated_at), CatalogItem.slug)
-    elif sort == "name_asc":
-        stmt = stmt.order_by(asc(func.lower(CatalogItem.display_name)), CatalogItem.slug)
-    elif sort == "name_desc":
-        stmt = stmt.order_by(desc(func.lower(CatalogItem.display_name)), CatalogItem.slug)
-    elif sort in ("description_asc", "description_desc"):
-        # Sort by description text; empty/NULL descriptions always sort last
-        # regardless of direction (a blank cell at the top reads as broken).
-        # Description lives in the item_metadata JSONB, not a column.
-        body = func.nullif(CatalogItem.item_metadata["description"].astext, "")
-        ordered = asc(func.lower(body)) if sort == "description_asc" else desc(func.lower(body))
-        stmt = stmt.order_by(nulls_last(ordered), CatalogItem.slug)
-    elif sort in ("most_active", "least_active"):
-        # Per-item install count over the trailing quarter. 1 row per item (grouped),
-        # so the LEFT JOIN stays 1:1. install_events is CLI telemetry
-        # (`.claude/rules/privacy.md`); when empty every count is 0.
-        install_quarter = (
-            select(
-                InstallEvent.catalog_item_id.label("ci_id"),
-                func.count().label("install_count"),
-            )
-            .where(InstallEvent.created_at >= quarter_ago)
-            .group_by(InstallEvent.catalog_item_id)
-            .subquery()
-        )
-        activity_count = func.coalesce(install_quarter.c.install_count, 0)
-        stmt = stmt.join(install_quarter, install_quarter.c.ci_id == CatalogItem.id, isouter=True)
-        order = desc(activity_count) if sort == "most_active" else asc(activity_count)
-        stmt = stmt.order_by(order, CatalogItem.slug)
-    elif sort == "least_installed":
-        stmt = stmt.order_by(asc(CatalogItem.popularity_score), CatalogItem.slug)
-    elif sort == "most_starred":
-        stmt = stmt.order_by(desc(CatalogItem.popularity_score), CatalogItem.slug)
-    else:  # most_installed (default)
-        stmt = stmt.order_by(desc(CatalogItem.popularity_score), CatalogItem.slug)
+    stmt = _order_items(stmt, sort=sort, q=q, quarter_ago=quarter_ago)
 
     resolved_page = 1 if use_cursor else page
     if not use_cursor:
@@ -417,49 +515,11 @@ async def list_items(
 
     # Findings on each item's latest scan, for this page only.
     latest_scan_ids = [item.latest_scan_id for item in items if item.latest_scan_id is not None]
-    findings_by_scan: dict[UUID, int] = {}
-    if latest_scan_ids:
-        finding_rows = (
-            await session.execute(
-                select(Finding.scan_id, func.count(Finding.id))
-                .where(Finding.scan_id.in_(latest_scan_ids))
-                .group_by(Finding.scan_id)
-            )
-        ).all()
-        findings_by_scan = {scan_id: int(count) for scan_id, count in finding_rows}
+    findings_by_scan = await _findings_by_scan(session, latest_scan_ids)
 
-    # Per-item registry list — lookup ItemSource.registry_id for each id.
     item_ids = [item.id for item in items]
-    registries_by_item: dict[str, list[str]] = {}
-    if item_ids:
-        reg_rows = (
-            await session.execute(
-                select(ItemSource.catalog_item_id, ItemSource.registry_id).where(
-                    ItemSource.catalog_item_id.in_(item_ids)
-                )
-            )
-        ).all()
-        for ci_id, reg_id in reg_rows:
-            registries_by_item.setdefault(str(ci_id), []).append(reg_id)
-
-    # Per-item install-activity sparkline: 13 weekly buckets over the trailing
-    # quarter, oldest→newest. Scoped to the current page's items (cheap), so the
-    # query is bounded regardless of catalog size. Empty install_events → all-zero
-    # rows; the frontend then renders its popularity-seeded launch placeholder.
-    sparkline_by_item: dict[str, list[int]] = {}
-    if item_ids:
-        act_rows = (
-            await session.execute(
-                select(InstallEvent.catalog_item_id, InstallEvent.created_at).where(
-                    InstallEvent.catalog_item_id.in_(item_ids),
-                    InstallEvent.created_at >= quarter_ago,
-                )
-            )
-        ).all()
-        for ci_id, created in act_rows:
-            buckets = sparkline_by_item.setdefault(str(ci_id), [0] * _ACTIVITY_WEEKS)
-            idx = min(_ACTIVITY_WEEKS - 1, max(0, (created - quarter_ago).days // 7))
-            buckets[idx] += 1
+    registries_by_item = await _registries_by_item(session, item_ids)
+    sparkline_by_item = await _sparkline_by_item(session, item_ids, quarter_ago)
 
     return CatalogListEnvelope(
         data=[
