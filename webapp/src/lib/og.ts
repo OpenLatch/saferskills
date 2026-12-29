@@ -9,7 +9,7 @@ import { TIER_HEX } from '@/lib/tier'
 
 const require = createRequire(import.meta.url)
 
-/** Resolve a bundled @fontsource woff to an absolute path (no CDN). */
+/** Resolve a bundled @fontsource woff2 to an absolute path (no CDN). */
 function fontFile(pkg: string, file: string): Buffer {
   const pkgRoot = dirname(require.resolve(`${pkg}/package.json`))
   return readFileSync(join(pkgRoot, 'files', file))
@@ -19,19 +19,19 @@ function fontFile(pkg: string, file: string): Buffer {
 const FONTS = [
   {
     name: 'DM Sans',
-    data: fontFile('@fontsource/dm-sans', 'dm-sans-latin-400-normal.woff'),
+    data: fontFile('@fontsource/dm-sans', 'dm-sans-latin-400-normal.woff2'),
     weight: 400 as const,
     style: 'normal' as const,
   },
   {
     name: 'DM Sans',
-    data: fontFile('@fontsource/dm-sans', 'dm-sans-latin-800-normal.woff'),
+    data: fontFile('@fontsource/dm-sans', 'dm-sans-latin-800-normal.woff2'),
     weight: 800 as const,
     style: 'normal' as const,
   },
   {
     name: 'Space Mono',
-    data: fontFile('@fontsource/space-mono', 'space-mono-latin-400-normal.woff'),
+    data: fontFile('@fontsource/space-mono', 'space-mono-latin-400-normal.woff2'),
     weight: 400 as const,
     style: 'normal' as const,
   },
