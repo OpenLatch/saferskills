@@ -1016,13 +1016,6 @@ async def select_existing_run_by_idempotency(
     return (await session.execute(stmt)).scalar_one_or_none()
 
 
-async def select_existing_by_idempotency(
-    session: AsyncSession, idempotency_key: str
-) -> Scan | None:
-    stmt = select(Scan).where(Scan.idempotency_key == idempotency_key)
-    return (await session.execute(stmt)).scalar_one_or_none()
-
-
 async def _run_scan_item_ids(session: AsyncSession, run_id: UUID) -> list[UUID]:
     """Catalog items a run's scans belong to, read before those scans are deleted."""
     rows = await session.execute(
@@ -1113,26 +1106,3 @@ async def reset_failed_run_for_rerun(session: AsyncSession, run: ScanRun) -> Sca
     run.scanned_at = datetime.now(UTC)
     await session.flush()
     return run
-
-
-def serialize_findings(findings: Iterable[Finding]) -> list[dict[str, object]]:
-    """Slim public-API representation of finding rows for the report endpoint."""
-    out: list[dict[str, object]] = []
-    for f in findings:
-        out.append(
-            {
-                "id": str(f.id),
-                "rule_id": f.rule_id,
-                "severity": f.severity,
-                "sub_score": f.sub_score,
-                "penalty": f.penalty,
-                "status_at_scan": f.status_at_scan,
-                "file_path": f.file_path,
-                "line_start": f.line_start,
-                "line_end": f.line_end,
-                "matched_content_sha256": f.matched_content_sha256,
-                "remediation_link": f.remediation_link,
-                "rubric_version": f.rubric_version,
-            }
-        )
-    return out
