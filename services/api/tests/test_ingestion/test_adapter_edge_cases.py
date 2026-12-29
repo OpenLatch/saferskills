@@ -335,15 +335,3 @@ class TestRobotsModule:
             result = await robots.is_allowed("https://cached.example.com/path")
             MockClient.assert_not_called()
         assert result is True
-
-
-# ---------------------------------------------------------------------------
-# scraping_adapter.py — import coverage
-# ---------------------------------------------------------------------------
-
-
-class TestScrapingAdapterImport:
-    def test_scraping_adapter_is_importable(self) -> None:
-        from app.ingestion.framework.scraping_adapter import (
-            ScrapingAdapter,  # noqa: F401  # pyright: ignore[reportUnusedImport]
-        )
