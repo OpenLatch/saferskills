@@ -14,6 +14,8 @@ export default defineConfig({
   use: {
     baseURL: process.env.PUBLIC_SITE_URL ?? 'http://localhost:5173',
     headless: true,
+    // axe reads computed colours: a row still fading in fails the contrast check.
+    contextOptions: { reducedMotion: 'reduce' },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 })
