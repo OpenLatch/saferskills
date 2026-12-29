@@ -6,7 +6,7 @@ The stack below is the contract. Every dep tracks its current latest major or la
 
 | Layer | Tool | Version policy |
 |---|---|---|
-| **Runtime — backend** | Python 3.14 | Latest stable. Use `python` everywhere; never `python3` on Windows. |
+| **Runtime — backend** | Python 3.15 in the API and worker image; 3.14 in CI and local tooling (`requires-python >=3.14`) | Latest stable. Use `python` everywhere; never `python3` on Windows. |
 | **Runtime — frontend** | Node 24 LTS | Latest LTS. |
 | **Runtime — CLI** | Rust (stable, edition 2021, MSRV 1.88) | Single crate in `cli/` (the `saferskills` install CLI). Mirrors `openlatch-client`'s toolchain + architecture; `rust-toolchain.toml` pins `channel = "stable"`. Overrides the original "TypeScript-SEA" CLI decision (deliberate exception). |
 | **Package manager — backend** | uv | Latest. |
@@ -37,7 +37,7 @@ The stack below is the contract. Every dep tracks its current latest major or la
 | **Observability** | PostHog (errors + product analytics) + OpenTelemetry (traces/metrics) | Dedicated EU PostHog project 272364; all events tagged `product: "saferskills"`, errors carry service/environment/release. Existing Grafana routing is independent. See `telemetry.md`. |
 | **Email** | Resend | Outbound only. Single verified sending domain `notifications.openlatch.ai` shared with OpenLatch (cost decision 2026-05-28); `From: SaferSkills <…@notifications.openlatch.ai>`, reply-to on `@openlatch.ai` mailboxes. Disclosed on `/about`. |
 | **Task queue (ingestion only)** | Procrastinate 3.x | PG-backed (no Redis). In-process worker via FastAPI lifespan (advisory lock `0x5AFE5C13`). Schema applied at startup via `procrastinate_app.schema_manager.apply_schema_async()` — never a migration. SCAN worker keeps `asyncio.create_task`. New ingestion deps: `hishel >= 1.2, < 3` (RFC-9111 cache; 2.x in the lock — RFC mode is opt-in via `rfc=CacheOptions(...)`, and a 2.x storage refuses a 1.x SQLite cache file), `rapidfuzz ~= 3.10` (fuzzy dedup), `croniter ~= 6.0` (cron parsing), `rfc8785` (JCS canonical hash), `protego` (robots.txt), `psycopg[binary]` (Procrastinate sync driver), `cryptography` (GitHub App JWT). |
-| **Aggregator scrape stack (ingestion)** | curl_cffi + trafilatura + bs4/lxml + defusedxml | **Lean — NO Playwright/Chromium** (deliberate: keeps the Fly image small). `curl_cffi ~= 0.13` (browser-impersonating tier-1 HTML fetch, Cloudflare-aware), `trafilatura ~= 2.0` (main-content extraction), `beautifulsoup4 ~= 4.12` + `lxml >=6.0.1,<7` (DOM parsing; lxml 6.0.1+ is the first with cp314 wheels — `~=5.3` predated Python 3.14), `defusedxml ~= 0.7` (XXE/billion-laughs-safe sitemap parse). A Cloudflare-gated source lands `blocked`, not force-cracked. See `ingestion.md` § Scrape fetch policy. |
+| **Aggregator scrape stack (ingestion)** | curl_cffi + trafilatura + bs4/lxml + defusedxml | **Lean — NO Playwright/Chromium** (deliberate: keeps the Fly image small). `curl_cffi ~= 0.13` (browser-impersonating tier-1 HTML fetch, Cloudflare-aware), `trafilatura ~= 2.0` (main-content extraction), `beautifulsoup4 ~= 4.12` + `lxml >=6.0.1,<7` (DOM parsing; lxml 6.0.1+ is the first with cp314 wheels, 6.2+ with cp315 — `~=5.3` predated Python 3.14), `defusedxml ~= 0.7` (XXE/billion-laughs-safe sitemap parse). A Cloudflare-gated source lands `blocked`, not force-cracked. See `ingestion.md` § Scrape fetch policy. |
 
 ## Mandates
 
