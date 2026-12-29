@@ -34,6 +34,12 @@ export function scoredTier(tier?: string | null): ScoredTier | null {
   return tier === 'green' || tier === 'yellow' || tier === 'orange' || tier === 'red' ? tier : null
 }
 
+/** The full left-stripe class for a tier, or '' when unscored. */
+export function stripeClass(tier?: string | null): string {
+  const t = scoredTier(tier)
+  return t ? `stripe-l stripe-${TIER_TO_STRIPE[t]}` : ''
+}
+
 /**
  * Whether an item page carries COMPLETED scan data, so it may be indexed (SEO-T9).
  *

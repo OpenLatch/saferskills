@@ -124,6 +124,16 @@ export function makeMultiFileUploadRun(
   })
 }
 
+/** An UNLISTED single-capability upload run — mockup 4. */
+export function makeUnlistedRun(over: Partial<ScanRunReportDetail> = {}): ScanRunReportDetail {
+  return makeUploadRun({
+    visibility: 'unlisted',
+    expires_at: '2026-08-30T14:32:00Z',
+    share_url: 'https://saferskills.ai/scans/r/8f3a2c1d9e',
+    ...over,
+  })
+}
+
 /** An UNLISTED multi-capability GitHub run — mockup 6 (cap-list body). */
 export function makeUnlistedGithubRun(
   over: Partial<ScanRunReportDetail> = {}

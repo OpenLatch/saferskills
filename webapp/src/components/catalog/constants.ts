@@ -68,6 +68,14 @@ export const SCAN_TIER_OPTIONS: { value: string; label: string }[] = [
   { value: 'indexed', label: 'Indexed only' },
 ]
 
+export const SORT_OPTIONS: { value: CatalogSort; label: string }[] = [
+  { value: 'most_installed', label: 'Most installed' },
+  { value: 'recent', label: 'Recently updated' },
+  { value: 'highest_score', label: 'Highest score' },
+  { value: 'lowest_score', label: 'Lowest score' },
+  { value: 'most_starred', label: 'Most starred' },
+]
+
 const KIND_LABEL: Record<string, string> = {
   skill: 'Skill',
   mcp_server: 'MCP',
@@ -78,6 +86,10 @@ const KIND_LABEL: Record<string, string> = {
 
 export function kindTag(kind: string): string {
   return KIND_LABEL[kind] ?? kind.toUpperCase()
+}
+
+export function sortLabel(sort: CatalogSort): string {
+  return SORT_OPTIONS.find((o) => o.value === sort)?.label ?? 'Most installed'
 }
 
 /** Map a 0-100 score to the g/y/o/r band suffix used for dots + the left stripe. */
