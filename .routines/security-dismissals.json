@@ -46,5 +46,13 @@
     "path": "/app/dist/client/_astro/FindingExplanation.aK_QFBJp.js",
     "reason": "false positive",
     "evidence": "The match is the redacted-token example of rule doc rubric/PLUGIN/SECRET-EXFIL-GH-TOKEN-01.md:33, compiled into this file. After the prefix it is one character repeated 36 times, so it can be no real credential."
+  },
+  {
+    "number": 971,
+    "tool": "Trivy",
+    "rule": "github-pat",
+    "path": "/app/dist/client/_astro/FindingExplanation.C9iO6xfH.js",
+    "reason": "false positive",
+    "evidence": "The match is the redacted-token example of rule doc rubric/PLUGIN/SECRET-EXFIL-GH-TOKEN-01.md:33, compiled into this file. After the prefix it is one character repeated 36 times, so it can be no real credential."
   }
 ]
